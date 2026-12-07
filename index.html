@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<!--
+  Interactive 3D Floor Plan Viewer
+  Copyright (c) 2026 MAS. All Rights Reserved.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="MAS" />
+  <meta name="copyright" content="Copyright (c) 2026 MAS. All Rights Reserved." />
+  <title>Interactive 3D Floor Plan Viewer | MAS</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; line-height: 1.4; }
+    button { background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; margin: 0; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { inset: 0; }
+    .top-3 { top: 0.75rem; }
+    .top-16 { top: 4.25rem; }
+    .bottom-3 { bottom: 0.75rem; }
+    .bottom-16 { bottom: 4.25rem; }
+    .left-3 { left: 0.75rem; }
+    .right-3 { right: 0.75rem; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-50 { z-index: 50; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .w-64 { width: 16rem; }
+    .w-20 { width: 5rem; }
+    .w-10 { width: 2.5rem; }
+    .h-10 { height: 2.5rem; }
+    .w-9 { width: 2.25rem; }
+    .h-4 { height: 1rem; }
+    .w-px { width: 1px; }
+    .max-w-full { max-width: 100%; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-\[calc\(100vw-24px\)\] { max-width: calc(100vw - 24px); }
+    .ml-auto { margin-left: auto; }
+    .-ml-1 { margin-left: -0.25rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-x-3 { column-gap: 0.75rem; }
+    .gap-y-2 { row-gap: 0.5rem; }
+    .space-y-0\.5 > * + * { margin-top: 0.125rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.2; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.25; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.02em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.5; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+    .shadow-lg { box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+    .ring-1 { box-shadow: inset 0 0 0 1px var(--primary); }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--border\)\] { background-color: var(--border); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-\[var\(--link\)\] { color: var(--link); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .cursor-pointer { cursor: pointer; }
+    .transition-colors { transition: color 150ms, background-color 150ms, border-color 150ms; }
+    .transition-opacity { transition: opacity 150ms; }
+    .transition-transform { transition: transform 200ms; }
+    .duration-75 { transition-duration: 75ms; }
+    .duration-200 { transition-duration: 200ms; }
+    .hover\:bg-\[var\(--secondary\)\]:hover { background-color: var(--secondary); }
+    .hover\:text-\[var\(--foreground\)\]:hover { color: var(--foreground); }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .hover\:underline:hover { text-decoration: underline; }
+    @media (min-width: 640px) {
+      .sm\:block { display: block !important; }
+      .sm\:flex { display: flex !important; }
+    }
+    @media (max-width: 639px) {
+      #compass { top: 7.4rem; }
+      #room-drawer { top: 6.2rem; bottom: 5.5rem; }
+    }
+  </style>
+  <style>
+    :root {
+      --background: #0f1218;
+      --card: #181c24;
+      --sidebar: #141820;
+      --border: #2a303c;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #242935;
+      --secondary-foreground: #e2e8f0;
+      --link: #60a5fa;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f1f3f6;
+        --card: #ffffff;
+        --sidebar: #f8fafc;
+        --border: #cbd5e1;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #2563eb;
+        --primary-foreground: #ffffff;
+        --secondary: #e2e8f0;
+        --secondary-foreground: #1e293b;
+        --link: #2563eb;
+      }
+    }
+  </style>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #gl-canvas:active {
+      cursor: grabbing;
+    }
+    .room-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      will-change: transform, left, top;
+      background-color: var(--card);
+      background-color: color-mix(in srgb, var(--card) 92%, transparent);
+    }
+    .room-label:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      z-index: 30;
+    }
+    .room-label.selected {
+      z-index: 35;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .glass-panel {
+      background-color: var(--card);
+      background-color: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .detail-panel {
+      background-color: var(--sidebar);
+      background-color: color-mix(in srgb, var(--sidebar) 96%, transparent);
+    }
+    .pill-group {
+      background-color: var(--secondary);
+      background-color: color-mix(in srgb, var(--secondary) 75%, transparent);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"] {
+      height: 4px;
+      border-radius: 9999px;
+    }
+  </style>
+<script data-goatcounter="https://masvibes.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="relative w-full h-full overflow-hidden">
+    <!-- WebGL 3D Viewport -->
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- 3D Projected Room Labels Layer -->
+    <div id="labels-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+    <!-- Top Floating Header & Camera Presets -->
+    <header class="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Summary Pill -->
+      <div class="pointer-events-auto glass-panel border border-[var(--border)] rounded-xl px-3 py-2 shadow-sm flex items-center gap-3">
+        <button id="toggle-drawer-btn" title="Toggle rooms & inspector" class="p-1.5 -ml-1 rounded-lg hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="leading-tight">
+          <div class="text-xs font-semibold tracking-tight text-[var(--foreground)]">E09 Ahmed · 3D Plan</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">14.5 × 15.0 m · ~190 m² · Scale 1:1</div>
+        </div>
+      </div>
+
+      <!-- Camera Preset Strip -->
+      <nav class="pointer-events-auto glass-panel border border-[var(--border)] rounded-xl p-1 shadow-sm flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+        <button data-preset="overview" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap">3D View</button>
+        <button data-preset="top" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap">Top Plan</button>
+        <button data-preset="living" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap">Living & Dining</button>
+        <button data-preset="master" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap">Master Suite</button>
+        <button data-preset="majlis" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap">Majlis</button>
+        <button data-preset="walk" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap">Walkthrough</button>
+      </nav>
+    </header>
+
+    <!-- Left Collapsible Room Directory & Inspector Drawer -->
+    <aside id="room-drawer" class="absolute top-16 left-3 bottom-16 w-64 max-w-[calc(100vw-24px)] z-20 glass-panel border border-[var(--border)] rounded-xl shadow-lg flex flex-col overflow-hidden transition-transform duration-200">
+      <div class="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Rooms & Spaces</span>
+        <button id="reset-selection-btn" class="text-xs text-[var(--link)] hover:underline hidden">Clear</button>
+      </div>
+      <div id="room-list" class="flex-1 overflow-y-auto p-2 space-y-3 text-xs"></div>
+      <!-- Selected Room Detail Card -->
+      <div id="room-detail" class="hidden border-t border-[var(--border)] detail-panel p-3 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div id="detail-en" class="text-xs font-semibold text-[var(--foreground)]"></div>
+            <div id="detail-ar" class="text-xs text-[var(--muted-foreground)]" dir="rtl"></div>
+          </div>
+          <span id="detail-area" class="text-xs font-mono tabular-nums px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+        </div>
+        <div id="detail-dims" class="text-xs font-mono text-[var(--muted-foreground)] tabular-nums"></div>
+        <div id="detail-notes" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+        <div class="flex gap-1.5 pt-1">
+          <button id="detail-focus-btn" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">Focus Room</button>
+          <button id="detail-walk-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition-opacity">Step Inside</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="pointer-events-none absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-end justify-between gap-2">
+      <!-- Navigation Hint / Walkthrough Controls -->
+      <div id="nav-hint" class="pointer-events-auto glass-panel border border-[var(--border)] rounded-xl px-3 py-2 text-xs text-[var(--muted-foreground)] shadow-sm hidden sm:flex items-center gap-2">
+        <span id="hint-text">Drag to orbit · Right-drag to pan · Scroll to zoom · Click room to focus</span>
+      </div>
+
+      <!-- Walkthrough Mobile D-Pad (visible only in walk mode) -->
+      <div id="walk-pad" class="pointer-events-auto hidden glass-panel border border-[var(--border)] rounded-xl p-1.5 shadow-sm flex items-center gap-1">
+        <button data-move="fwd" class="walk-key px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">W ↑</button>
+        <button data-move="back" class="walk-key px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">S ↓</button>
+        <button data-move="left" class="walk-key px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">A ←</button>
+        <button data-move="right" class="walk-key px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">D →</button>
+      </div>
+
+      <!-- Visualization Controls -->
+      <div class="pointer-events-auto glass-panel border border-[var(--border)] rounded-xl px-3 py-2 shadow-sm flex flex-wrap items-center gap-x-3 gap-y-2 ml-auto text-xs">
+        <!-- Wall Height Cutaway Slider -->
+        <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+          <span>Walls</span>
+          <input id="wall-height-slider" type="range" min="0.25" max="2.9" step="0.05" value="2.15" class="w-20 accent-[var(--primary)] cursor-pointer" />
+          <span id="wall-height-val" class="font-mono tabular-nums text-[var(--foreground)] w-9">2.15m</span>
+        </label>
+
+        <div class="h-4 w-px bg-[var(--border)] hidden sm:block"></div>
+
+        <!-- Lighting Mood -->
+        <div class="flex items-center gap-1 pill-group rounded-lg p-0.5">
+          <button data-light="day" class="light-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">Day</button>
+          <button data-light="sunset" class="light-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">Sunset</button>
+          <button data-light="night" class="light-btn px-2 py-1 rounded-md text-xs font-medium transition-colors">Night</button>
+        </div>
+
+        <div class="h-4 w-px bg-[var(--border)] hidden sm:block"></div>
+
+        <!-- Toggles -->
+        <div class="flex items-center gap-1.5">
+          <button id="toggle-furn-btn" class="toggle-btn px-2 py-1 rounded-lg border text-xs font-medium transition-colors">Furniture</button>
+          <button id="toggle-labels-btn" class="toggle-btn px-2 py-1 rounded-lg border text-xs font-medium transition-colors">Labels: AR+EN</button>
+          <button id="toggle-core-btn" class="toggle-btn px-2 py-1 rounded-lg border text-xs font-medium transition-colors">Core</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Compass Badge (Top Right below nav on desktop) -->
+    <div id="compass" class="pointer-events-none absolute top-16 right-3 z-20 glass-panel border border-[var(--border)] rounded-full w-10 h-10 flex items-center justify-center shadow-sm">
+      <svg id="compass-needle" width="24" height="24" viewBox="0 0 24 24" class="transition-transform duration-75">
+        <polygon points="12,3 15,12 12,10.5 9,12" fill="#dc2626"/>
+        <polygon points="12,21 15,12 12,13.5 9,12" fill="currentColor" opacity="0.45"/>
+      </svg>
+    </div>
+
+    <!-- WebGL Fallback Message -->
+    <div id="webgl-error" class="hidden absolute inset-0 z-50 flex items-center justify-center p-6 bg-[var(--background)]">
+      <div class="max-w-sm bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 text-center space-y-2">
+        <div class="text-sm font-semibold">WebGL Not Available</div>
+        <p class="text-xs text-[var(--muted-foreground)]">Your browser or graphics driver does not support WebGL rendering required for this 3D viewer.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. FLOOR PLAN ARCHITECTURAL DATA (True Scale in Meters)
+      //    Coordinate system: X = West -> East (0 .. 14.5m), Z = North -> South (0 .. 16.4m), Y = Up
+      // =========================================================================
+      const ROOMS = [
+        // --- Social & Guest ---
+        {
+          id: 'living', zone: 'Social & Guest',
+          en: 'Family Living & Dining', ar: 'صالة معيشة وطعام عائلي',
+          dims: '5.20 × 5.70 m', area: 29.6,
+          x0: 9.20, z0: 5.50, x1: 14.50, z1: 11.20,
+          floor: 'marble', tint: [0.96, 0.93, 0.88],
+          notes: 'Open-plan family lounge with L-shaped sectional sofa, TV wall, panoramic East window, and 8-seat dining area.'
+        },
+        {
+          id: 'majlis', zone: 'Social & Guest',
+          en: "Men's Majlis", ar: 'مجلس رجال',
+          dims: '3.80 × 5.25 m', area: 20.0,
+          x0: 9.10, z0: 11.20, x1: 14.35, z1: 15.00,
+          floor: 'marble', tint: [0.93, 0.89, 0.82],
+          notes: 'Private formal reception lounge with wrap-around sofas, coffee table, corner tables, and dedicated guest entrance.'
+        },
+        {
+          id: 'kitchen', zone: 'Social & Guest',
+          en: 'Kitchen', ar: 'المطبخ',
+          dims: '3.50 × 4.10 m', area: 14.4,
+          x0: 5.70, z0: 5.50, x1: 9.20, z1: 9.60,
+          floor: 'kitchen', tint: [0.94, 0.94, 0.92],
+          notes: 'U-shaped modern kitchen with double sink, cooktop & range hood, refrigerator, and open serving pass-through to dining.'
+        },
+        {
+          id: 'family_entry', zone: 'Social & Guest',
+          en: 'Family Entry', ar: 'مدخل العائلة',
+          dims: '1.50 × 3.30 m', area: 5.0,
+          x0: 5.70, z0: 9.60, x1: 9.20, z1: 11.20,
+          floor: 'marble', tint: [0.94, 0.91, 0.86],
+          notes: 'Private family foyer connecting the main lobby to the Living Room, Laundry/Maid wing, and Guest Entry.'
+        },
+        {
+          id: 'guest_entry', zone: 'Social & Guest',
+          en: 'Guest Entry', ar: 'مدخل الضيوف',
+          dims: '1.90 × 1.50 m', area: 2.9,
+          x0: 7.20, z0: 11.20, x1: 9.10, z1: 12.80,
+          floor: 'marble', tint: [0.92, 0.89, 0.84],
+          notes: 'Dedicated guest vestibule off the main lobby leading directly into the Men’s Majlis and Guest Bathroom.'
+        },
+        {
+          id: 'corridor', zone: 'Social & Guest',
+          en: 'Central Hall & Corridor', ar: 'ممر التوزيع',
+          dims: '6.50 × 1.50 m', area: 12.4,
+          x0: 4.00, z0: 4.00, x1: 10.50, z1: 5.50,
+          extraRects: [{ x0: 4.50, z0: 2.70, x1: 6.10, z1: 4.00 }],
+          floor: 'marble', tint: [0.95, 0.92, 0.87],
+          notes: 'Central distribution lobby connecting all 4 bedrooms, Bathroom 2, and the Living/Dining zone.'
+        },
+
+        // --- Private Bedrooms ---
+        {
+          id: 'master_bed', zone: 'Private Bedrooms',
+          en: 'Master Bedroom', ar: 'غرفة النوم الرئيسية',
+          dims: '4.00 × 4.00 m', area: 16.0,
+          x0: 0.00, z0: 7.05, x1: 4.00, z1: 11.20,
+          extraRects: [{ x0: 2.60, z0: 4.00, x1: 4.00, z1: 7.05 }],
+          floor: 'wood', tint: [0.90, 0.80, 0.68],
+          notes: 'Primary bedroom suite with King bed, twin nightstands, vanity dresser, walk-in closet, and private en-suite bath.'
+        },
+        {
+          id: 'closet', zone: 'Private Bedrooms',
+          en: 'Walk-in Closet', ar: 'ملابس',
+          dims: '1.35 × 2.60 m', area: 3.5,
+          x0: 0.00, z0: 5.70, x1: 2.60, z1: 7.05,
+          floor: 'wood', tint: [0.87, 0.77, 0.65],
+          notes: 'L-shaped fitted wardrobe dressing area tucked between the Master Bedroom and Master Bathroom.'
+        },
+        {
+          id: 'bed1', zone: 'Private Bedrooms',
+          en: 'Bedroom 1', ar: 'غرفة نوم ١',
+          dims: '4.00 × 4.50 m', area: 18.0,
+          x0: 0.00, z0: 0.00, x1: 4.50, z1: 4.00,
+          floor: 'wood', tint: [0.92, 0.83, 0.72],
+          notes: 'Spacious twin bedroom with 2 beds, shared nightstand, dual study desks, and full-height built-in wardrobe.'
+        },
+        {
+          id: 'bed2', zone: 'Private Bedrooms',
+          en: 'Bedroom 2', ar: 'غرفة نوم ٢',
+          dims: '4.00 × 4.40 m', area: 17.6,
+          x0: 6.10, z0: 0.00, x1: 10.50, z1: 4.00,
+          floor: 'wood', tint: [0.92, 0.83, 0.72],
+          notes: 'Twin bedroom featuring 2 beds, dual study workstations, built-in wardrobe, and north-facing window.'
+        },
+        {
+          id: 'bed3', zone: 'Private Bedrooms',
+          en: 'Bedroom 3 (En-suite)', ar: 'غرفة نوم ٣',
+          dims: '4.00 × 4.00 m', area: 16.0,
+          x0: 10.50, z0: 0.00, x1: 14.50, z1: 4.00,
+          extraRects: [{ x0: 10.50, z0: 4.00, x1: 11.90, z1: 5.70 }],
+          floor: 'wood', tint: [0.91, 0.82, 0.70],
+          notes: 'Corner en-suite bedroom with King bed, dual-aspect North & East windows, wardrobe, vanity, and private bath.'
+        },
+
+        // --- Bathrooms & Service ---
+        {
+          id: 'master_bath', zone: 'Bathrooms & Service',
+          en: 'Master Bath', ar: 'حمام خاص',
+          dims: '1.70 × 2.60 m', area: 4.4,
+          x0: 0.00, z0: 4.00, x1: 2.60, z1: 5.70,
+          floor: 'bath', tint: [0.85, 0.90, 0.93],
+          notes: 'En-suite master bathroom with full bathtub, vanity basin, WC, and frosted West window.'
+        },
+        {
+          id: 'bath2', zone: 'Bathrooms & Service',
+          en: 'Bathroom 2', ar: 'حمام ٢',
+          dims: '1.60 × 2.70 m', area: 4.3,
+          x0: 4.50, z0: 0.00, x1: 6.10, z1: 2.70,
+          floor: 'bath', tint: [0.85, 0.90, 0.93],
+          notes: 'Shared family bathroom serving Bedrooms 1 and 2 with bathtub, WC, and pedestal basin.'
+        },
+        {
+          id: 'bath3', zone: 'Bathrooms & Service',
+          en: 'Bedroom 3 Bath', ar: 'حمام غرفة ٢',
+          dims: '1.70 × 2.60 m', area: 4.4,
+          x0: 11.90, z0: 4.00, x1: 14.50, z1: 5.70,
+          floor: 'bath', tint: [0.85, 0.90, 0.93],
+          notes: 'Private en-suite bathroom for Bedroom 3 with bathtub, toilet, sink, and East frosted window.'
+        },
+        {
+          id: 'guest_bath', zone: 'Bathrooms & Service',
+          en: 'Guest Bath', ar: 'حمام ضيوف',
+          dims: '1.90 × 1.50 m', area: 3.6,
+          x0: 7.20, z0: 12.80, x1: 9.10, z1: 15.00,
+          floor: 'bath', tint: [0.84, 0.89, 0.92],
+          notes: 'Guest powder room & shower accessible directly from the Guest Entry vestibule.'
+        },
+        {
+          id: 'maid_room', zone: 'Bathrooms & Service',
+          en: "Maid's Room", ar: 'غرفة خادمة',
+          dims: '1.70 × 2.00 m', area: 3.4,
+          x0: 4.00, z0: 7.90, x1: 5.70, z1: 9.90,
+          floor: 'kitchen', tint: [0.90, 0.91, 0.92],
+          notes: 'Compact domestic suite with single bed and direct access to private maid bathroom and laundry.'
+        },
+        {
+          id: 'maid_bath', zone: 'Bathrooms & Service',
+          en: "Maid's Bath", ar: 'حمام خادمة',
+          dims: '1.70 × 1.20 m', area: 2.0,
+          x0: 4.00, z0: 6.70, x1: 5.70, z1: 7.90,
+          floor: 'bath', tint: [0.83, 0.88, 0.91],
+          notes: 'Private bathroom for maid room ventilated via adjacent mechanical light shaft.'
+        },
+        {
+          id: 'laundry', zone: 'Bathrooms & Service',
+          en: 'Laundry', ar: 'غسيل',
+          dims: '1.70 × 1.30 m', area: 2.2,
+          x0: 4.00, z0: 9.90, x1: 5.70, z1: 11.20,
+          floor: 'bath', tint: [0.87, 0.90, 0.92],
+          notes: 'Utility alcove with stacked/side-by-side washer & dryer accessed from Family Entry.'
+        },
+        {
+          id: 'shaft', zone: 'Bathrooms & Service',
+          en: 'Light Shaft', ar: 'منور',
+          dims: '1.70 × 1.20 m', area: 2.0,
+          x0: 4.00, z0: 5.50, x1: 5.70, z1: 6.70,
+          floor: 'concrete', tint: [0.68, 0.71, 0.75],
+          notes: 'Vertical ventilation and service duct serving the Kitchen and Maid Bathroom.'
+        },
+
+        // --- Building Core ---
+        {
+          id: 'lobby', zone: 'Building Core', isCore: true,
+          en: 'Main Lobby', ar: 'المدخل',
+          dims: '1.70 × 3.80 m', area: 6.5,
+          x0: 5.50, z0: 11.20, x1: 7.20, z1: 15.00,
+          floor: 'concrete', tint: [0.76, 0.78, 0.82],
+          notes: 'Shared floor elevator lobby opening to both the Family Entrance (North) and Guest Entrance (East).'
+        },
+        {
+          id: 'elevators', zone: 'Building Core', isCore: true,
+          en: 'Elevators (×2)', ar: 'مصعد ×٢',
+          dims: '1.90 × 4.20 m', area: 8.0,
+          x0: 3.60, z0: 12.20, x1: 5.50, z1: 16.40,
+          floor: 'concrete', tint: [0.64, 0.67, 0.72],
+          notes: 'Dual passenger elevator shafts serving the floor lobby.'
+        },
+        {
+          id: 'stairs', zone: 'Building Core', isCore: true,
+          en: 'Staircase', ar: 'الدرج',
+          dims: '2.90 × 5.20 m', area: 15.1,
+          x0: 0.70, z0: 11.20, x1: 3.60, z1: 16.40,
+          extraRects: [{ x0: 3.60, z0: 11.20, x1: 5.50, z1: 12.20 }],
+          floor: 'concrete', tint: [0.73, 0.75, 0.79],
+          notes: 'Two-flight U-shaped building staircase with fire-rated vestibule corridor.'
+        }
+      ];
+
+      // Center of the apartment for default framing
+      const PLAN_CX = 7.35;
+      const PLAN_CZ = 7.80;
+
+      // =========================================================================
+      // 2. PROCEDURAL TEXTURES GENERATOR (Zero External Assets!)
+      // =========================================================================
+      function makeCanvasTex(size, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, size);
+        return c;
+      }
+
+      const TEXTURE_CANVASES = {
+        flat: makeCanvasTex(64, (ctx, s) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, s, s);
+          // Very subtle micro-grain plaster texture
+          for (let i = 0; i < 600; i++) {
+            const v = 246 + ((i * 37) % 10);
+            ctx.fillStyle = `rgb(${v},${v},${v})`;
+            ctx.fillRect((i * 19) % s, (i * 43) % s, 2, 2);
+          }
+        }),
+        marble: makeCanvasTex(256, (ctx, s) => {
+          ctx.fillStyle = '#f5f2eb';
+          ctx.fillRect(0, 0, s, s);
+          // Subtle warm porcelain veining
+          ctx.strokeStyle = 'rgba(180, 170, 155, 0.16)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 12; i++) {
+            ctx.beginPath();
+            const y0 = (i * 23) % s;
+            ctx.moveTo(0, y0);
+            ctx.bezierCurveTo(s * 0.3, y0 + 18, s * 0.7, y0 - 20, s, y0 + 8);
+            ctx.stroke();
+          }
+          // 2x2 large format tile grout lines (represents 1.2m × 1.2m tile pair)
+          ctx.strokeStyle = 'rgba(155, 145, 130, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(1, 1, s / 2 - 1, s / 2 - 1);
+          ctx.strokeRect(s / 2, 1, s / 2 - 1, s / 2 - 1);
+          ctx.strokeRect(1, s / 2, s / 2 - 1, s / 2 - 1);
+          ctx.strokeRect(s / 2, s / 2, s / 2 - 1, s / 2 - 1);
+        }),
+        wood: makeCanvasTex(256, (ctx, s) => {
+          ctx.fillStyle = '#e8d7c0';
+          ctx.fillRect(0, 0, s, s);
+          const planks = 8;
+          const ph = s / planks;
+          for (let i = 0; i < planks; i++) {
+            const shade = 220 + ((i * 13) % 24);
+            ctx.fillStyle = `rgb(${shade}, ${shade - 16}, ${shade - 36})`;
+            ctx.fillRect(0, i * ph, s, ph - 1);
+            // Wood grain streaks
+            ctx.strokeStyle = 'rgba(120, 86, 52, 0.12)';
+            ctx.lineWidth = 1;
+            for (let g = 0; g < 5; g++) {
+              ctx.beginPath();
+              const gy = i * ph + 4 + g * 5;
+              ctx.moveTo(0, gy);
+              ctx.quadraticCurveTo(s * 0.5, gy + ((i + g) % 2 ? 2 : -2), s, gy);
+              ctx.stroke();
+            }
+            // Staggered plank end joint
+            const jx = ((i * 97) % (s - 40)) + 20;
+            ctx.fillStyle = 'rgba(110, 82, 54, 0.30)';
+            ctx.fillRect(jx, i * ph, 1.5, ph);
+            ctx.fillRect(0, (i + 1) * ph - 1, s, 1);
+          }
+        }),
+        bath: makeCanvasTex(256, (ctx, s) => {
+          ctx.fillStyle = '#e9eff2';
+          ctx.fillRect(0, 0, s, s);
+          const cells = 6;
+          const cs = s / cells;
+          for (let y = 0; y < cells; y++) {
+            for (let x = 0; x < cells; x++) {
+              const v = 232 + (((x * 7 + y * 11) % 3) * 5);
+              ctx.fillStyle = `rgb(${v - 4}, ${v}, ${v + 4})`;
+              ctx.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2);
+            }
+          }
+          ctx.strokeStyle = 'rgba(140, 155, 165, 0.35)';
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i <= cells; i++) {
+            ctx.beginPath(); ctx.moveTo(i * cs, 0); ctx.lineTo(i * cs, s); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i * cs); ctx.lineTo(s, i * cs); ctx.stroke();
+          }
+        }),
+        kitchen: makeCanvasTex(256, (ctx, s) => {
+          ctx.fillStyle = '#eeede8';
+          ctx.fillRect(0, 0, s, s);
+          const cells = 4;
+          const cs = s / cells;
+          for (let y = 0; y < cells; y++) {
+            for (let x = 0; x < cells; x++) {
+              const v = 236 + (((x + y) % 2) ? 5 : -3);
+              ctx.fillStyle = `rgb(${v}, ${v - 1}, ${v - 4})`;
+              ctx.fillRect(x * cs + 1, y * cs + 1, cs - 2, cs - 2);
+            }
+          }
+        }),
+        concrete: makeCanvasTex(256, (ctx, s) => {
+          ctx.fillStyle = '#d4d7dc';
+          ctx.fillRect(0, 0, s, s);
+          for (let i = 0; i < 1400; i++) {
+            const x = (i * 73) % s;
+            const y = (i * 137) % s;
+            const d = (i % 2) ? 'rgba(90,96,108,0.12)' : 'rgba(255,255,255,0.16)';
+            ctx.fillStyle = d;
+            ctx.fillRect(x, y, 2, 2);
+          }
+          ctx.strokeStyle = 'rgba(100, 108, 120, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(1, 1, s - 2, s - 2);
+        }),
+        rug: makeCanvasTex(256, (ctx, s) => {
+          ctx.fillStyle = '#ece6db';
+          ctx.fillRect(0, 0, s, s);
+          // Subtle geometric woven rug border & weave
+          ctx.strokeStyle = 'rgba(130, 108, 86, 0.35)';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(14, 14, s - 28, s - 28);
+          ctx.lineWidth = 2;
+          ctx.strokeRect(26, 26, s - 52, s - 52);
+          ctx.fillStyle = 'rgba(150, 130, 108, 0.10)';
+          for (let y = 32; y < s - 32; y += 8) {
+            ctx.fillRect(32, y, s - 64, 2);
+          }
+        }),
+        ao: makeCanvasTex(128, (ctx, s) => {
+          // Soft rectangular contact shadow
+          const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.18, s / 2, s / 2, s * 0.5);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+          grad.addColorStop(0.65, 'rgba(0, 0, 0, 0.25)');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, s, s);
+        })
+      };
+
+      // =========================================================================
+      // 3. MINIMAL FAST MAT4 / VEC3 MATH
+      // =========================================================================
+      const M4 = {
+        identity: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+        multiply(a, b) {
+          const out = new Float32Array(16);
+          for (let c = 0; c < 4; c++) {
+            const b0 = b[c*4], b1 = b[c*4+1], b2 = b[c*4+2], b3 = b[c*4+3];
+            out[c*4+0] = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+            out[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+            out[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+            out[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+          }
+          return out;
+        },
+        perspective(fovRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovRad / 2);
+          const nf = 1 / (near - far);
+          const out = new Float32Array(16);
+          out[0] = f / aspect;
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = (2 * far * near) * nf;
+          return out;
+        },
+        lookAt(eye, target, up) {
+          let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+          let zl = Math.hypot(zx, zy, zz) || 1;
+          zx /= zl; zy /= zl; zz /= zl;
+          let xx = up[1]*zz - up[2]*zy;
+          let xy = up[2]*zx - up[0]*zz;
+          let xz = up[0]*zy - up[1]*zx;
+          let xl = Math.hypot(xx, xy, xz) || 1;
+          xx /= xl; xy /= xl; xz /= xl;
+          const yx = zy*xz - zz*xy;
+          const yy = zz*xx - zx*xz;
+          const yz = zx*xy - zy*xx;
+          return new Float32Array([
+            xx, yx, zx, 0,
+            xy, yy, zy, 0,
+            xz, yz, zz, 0,
+            -(xx*eye[0] + xy*eye[1] + xz*eye[2]),
+            -(yx*eye[0] + yy*eye[1] + yz*eye[2]),
+            -(zx*eye[0] + zy*eye[1] + zz*eye[2]),
+            1
+          ]);
+        },
+        invert(m) {
+          const inv = new Float32Array(16);
+          inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+          inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+          inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+          inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+          inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+          inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+          inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+          inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+          inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+          inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+          inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+          inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+          inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+          inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+          inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+          inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+          let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+          if (Math.abs(det) < 1e-8) return null;
+          det = 1.0 / det;
+          for (let i = 0; i < 16; i++) inv[i] *= det;
+          return inv;
+        },
+        project(vp, x, y, z) {
+          const cx = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
+          const cy = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
+          const cz = vp[2]*x + vp[6]*y + vp[10]*z + vp[14];
+          const cw = vp[3]*x + vp[7]*y + vp[11]*z + vp[15];
+          if (cw <= 0.05) return null;
+          return { ndcX: cx / cw, ndcY: cy / cw, ndcZ: cz / cw, w: cw };
+        }
+      };
+
+      // =========================================================================
+      // 4. WEBGL INITIALIZATION & SHADERS
+      // =========================================================================
+      const canvas = document.getElementById('gl-canvas');
+      const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+      if (!gl) {
+        document.getElementById('webgl-error').classList.remove('hidden');
+        return;
+      }
+
+      const VS_SRC = `
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        attribute vec2 aUV;
+        attribute vec4 aColor;
+
+        uniform mat4 uVP;
+
+        varying vec3 vWorldPos;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+        varying vec4 vColor;
+
+        void main() {
+          vWorldPos = aPos;
+          vNorm = aNorm;
+          vUV = aUV;
+          vColor = aColor;
+          gl_Position = uVP * vec4(aPos, 1.0);
+        }
+      `;
+
+      const FS_SRC = `
+        precision mediump float;
+
+        varying vec3 vWorldPos;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+        varying vec4 vColor;
+
+        uniform sampler2D uTex;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform vec3 uFillDir;
+        uniform vec3 uFillColor;
+        uniform vec3 uSkyColor;
+        uniform vec3 uGroundColor;
+        uniform vec3 uCamPos;
+        uniform float uNightMix;
+        uniform float uUnlit;
+
+        void main() {
+          vec4 texCol = texture2D(uTex, vUV);
+          vec4 base = texCol * vColor;
+          if (base.a < 0.01) discard;
+
+          if (uUnlit > 0.5) {
+            gl_FragColor = base;
+            return;
+          }
+
+          vec3 N = normalize(vNorm);
+          vec3 V = normalize(uCamPos - vWorldPos);
+
+          // Hemisphere ambient
+          float hemi = 0.5 + 0.5 * N.y;
+          vec3 ambient = mix(uGroundColor, uSkyColor, hemi);
+
+          // Key sun diffuse + wrapped softness
+          float ndl = max(dot(N, uSunDir), 0.0);
+          float fill = max(dot(N, uFillDir), 0.0);
+
+          // Subtle architectural floor-junction ambient occlusion on vertical surfaces
+          float wallAO = mix(1.0, 0.85 + 0.15 * smoothstep(0.0, 0.45, vWorldPos.y), 1.0 - abs(N.y));
+
+          // Soft specular sheen (subtle on tiles/furniture, crisper on glass)
+          vec3 H = normalize(uSunDir + V);
+          float spec = pow(max(dot(N, H), 0.0), 32.0) * 0.14;
+
+          vec3 lit = base.rgb * (ambient + uSunColor * ndl + uFillColor * fill) * wallAO + uSunColor * spec;
+
+          // Warm interior lamp pools in Night / Sunset modes
+          if (uNightMix > 0.01) {
+            vec3 lamps[5];
+            lamps[0] = vec3(11.8, 2.5, 8.6);   // Living & Dining
+            lamps[1] = vec3(11.7, 2.5, 13.1);  // Majlis
+            lamps[2] = vec3(2.0,  2.5, 9.0);   // Master Bedroom
+            lamps[3] = vec3(7.4,  2.5, 7.5);   // Kitchen
+            lamps[4] = vec3(7.5,  2.5, 2.3);   // North Bedrooms
+            vec3 warmGlow = vec3(0.0);
+            for (int i = 0; i < 5; i++) {
+              vec3 toL = lamps[i] - vWorldPos;
+              float dist = length(toL);
+              float att = 1.0 / (1.0 + 0.09 * dist * dist);
+              float ldot = max(dot(N, normalize(toL)), 0.15);
+              warmGlow += vec3(1.0, 0.78, 0.48) * att * ldot * 1.15;
+            }
+            lit += base.rgb * warmGlow * uNightMix;
+          }
+
+          // Gentle filmic tone-mapping so bright marble & sunset sun stay crisp without clipping
+          lit = (lit * (1.28 + 0.25 * lit)) / (1.0 + 0.58 * lit);
+          gl_FragColor = vec4(clamp(lit, 0.0, 1.0), base.a);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error('Shader error:', gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS_SRC));
+      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const LOC = {
+        aPos: gl.getAttribLocation(prog, 'aPos'),
+        aNorm: gl.getAttribLocation(prog, 'aNorm'),
+        aUV: gl.getAttribLocation(prog, 'aUV'),
+        aColor: gl.getAttribLocation(prog, 'aColor'),
+        uVP: gl.getUniformLocation(prog, 'uVP'),
+        uTex: gl.getUniformLocation(prog, 'uTex'),
+        uSunDir: gl.getUniformLocation(prog, 'uSunDir'),
+        uSunColor: gl.getUniformLocation(prog, 'uSunColor'),
+        uFillDir: gl.getUniformLocation(prog, 'uFillDir'),
+        uFillColor: gl.getUniformLocation(prog, 'uFillColor'),
+        uSkyColor: gl.getUniformLocation(prog, 'uSkyColor'),
+        uGroundColor: gl.getUniformLocation(prog, 'uGroundColor'),
+        uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+        uNightMix: gl.getUniformLocation(prog, 'uNightMix'),
+        uUnlit: gl.getUniformLocation(prog, 'uUnlit')
+      };
+
+      // Upload procedural textures
+      const GL_TEX = {};
+      for (const [key, c] of Object.entries(TEXTURE_CANVASES)) {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, key === 'ao' ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, key === 'ao' ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+        GL_TEX[key] = t;
+      }
+
+      // =========================================================================
+      // 5. GEOMETRY BATCH BUILDER (Boxes, Cylinders, Floor Quads, Arcs, AO)
+      // =========================================================================
+      class BatchSet {
+        constructor() {
+          this.buckets = new Map(); // texKey -> { verts: [], blend, unlit }
+          this.gpu = [];
+        }
+        bucket(texKey, blend = false, unlit = false) {
+          const id = `${texKey}|${blend?1:0}|${unlit?1:0}`;
+          if (!this.buckets.has(id)) {
+            this.buckets.set(id, { texKey, blend, unlit, data: [] });
+          }
+          return this.buckets.get(id).data;
+        }
+        pushTri(arr, p0, p1, p2, n, uv0, uv1, uv2, col) {
+          const r = col[0], g = col[1], b = col[2], a = col[3] ?? 1.0;
+          arr.push(
+            p0[0], p0[1], p0[2], n[0], n[1], n[2], uv0[0], uv0[1], r, g, b, a,
+            p1[0], p1[1], p1[2], n[0], n[1], n[2], uv1[0], uv1[1], r, g, b, a,
+            p2[0], p2[1], p2[2], n[0], n[1], n[2], uv2[0], uv2[1], r, g, b, a
+          );
+        }
+        addQuad(texKey, p0, p1, p2, p3, n, uv0, uv1, uv2, uv3, col, blend = false, unlit = false) {
+          const arr = this.bucket(texKey, blend, unlit);
+          this.pushTri(arr, p0, p1, p2, n, uv0, uv1, uv2, col);
+          this.pushTri(arr, p0, p2, p3, n, uv0, uv2, uv3, col);
+        }
+        addBox(x0, y0, z0, x1, y1, z1, col, texKey = 'flat', uvScale = 1.0, topCol = null, blend = false, unlit = false) {
+          const w = x1 - x0, h = y1 - y0, d = z1 - z0;
+          if (w <= 0.0001 || h <= 0.0001 || d <= 0.0001) return;
+          const tc = topCol || col;
+          const uW = w * uvScale, uH = h * uvScale, uD = d * uvScale;
+          // Top (+Y)
+          this.addQuad(texKey, [x0,y1,z0], [x0,y1,z1], [x1,y1,z1], [x1,y1,z0], [0,1,0], [0,0], [0,uD], [uW,uD], [uW,0], tc, blend, unlit);
+          // Bottom (-Y)
+          this.addQuad(texKey, [x0,y0,z1], [x0,y0,z0], [x1,y0,z0], [x1,y0,z1], [0,-1,0], [0,0], [0,uD], [uW,uD], [uW,0], col, blend, unlit);
+          // South (+Z)
+          this.addQuad(texKey, [x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1], [0,0,1], [0,0], [uW,0], [uW,uH], [0,uH], col, blend, unlit);
+          // North (-Z)
+          this.addQuad(texKey, [x1,y0,z0], [x0,y0,z0], [x0,y1,z0], [x1,y1,z0], [0,0,-1], [0,0], [uW,0], [uW,uH], [0,uH], col, blend, unlit);
+          // East (+X)
+          this.addQuad(texKey, [x1,y0,z1], [x1,y0,z0], [x1,y1,z0], [x1,y1,z1], [1,0,0], [0,0], [uD,0], [uD,uH], [0,uH], col, blend, unlit);
+          // West (-X)
+          this.addQuad(texKey, [x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0], [-1,0,0], [0,0], [uD,0], [uD,uH], [0,uH], col, blend, unlit);
+        }
+        addCylinder(cx, y0, cz, r, y1, col, segs = 12, texKey = 'flat') {
+          const arr = this.bucket(texKey, false, false);
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            const c0 = Math.cos(a0), s0 = Math.sin(a0);
+            const c1 = Math.cos(a1), s1 = Math.sin(a1);
+            const x0 = cx + c0 * r, z0 = cz + s0 * r;
+            const x1 = cx + c1 * r, z1 = cz + s1 * r;
+            const nm = [Math.cos((a0 + a1) * 0.5), 0, Math.sin((a0 + a1) * 0.5)];
+            this.pushTri(arr, [x0,y0,z0], [x1,y0,z1], [x1,y1,z1], nm, [0,0], [1,0], [1,1], col);
+            this.pushTri(arr, [x0,y0,z0], [x1,y1,z1], [x0,y1,z0], nm, [0,0], [1,1], [0,1], col);
+            this.pushTri(arr, [cx,y1,cz], [x0,y1,z0], [x1,y1,z1], [0,1,0], [0.5,0.5], [0,0], [1,0], col);
+          }
+        }
+        addAO(x0, z0, x1, z1, opacity = 0.42, y = 0.008) {
+          const pad = 0.14;
+          this.addQuad('ao',
+            [x0 - pad, y, z0 - pad], [x0 - pad, y, z1 + pad],
+            [x1 + pad, y, z1 + pad], [x1 + pad, y, z0 - pad],
+            [0, 1, 0], [0, 0], [0, 1], [1, 1], [1, 0],
+            [0.08, 0.06, 0.05, opacity], true, true
+          );
+        }
+        addFloorArc(cx, cz, radius, startAng, endAng, col = [0.45, 0.36, 0.28, 0.42]) {
+          const steps = 14;
+          const y = 0.012;
+          const w = 0.025;
+          for (let i = 0; i < steps; i++) {
+            const a0 = startAng + (endAng - startAng) * (i / steps);
+            const a1 = startAng + (endAng - startAng) * ((i + 1) / steps);
+            const r0 = radius - w, r1 = radius;
+            this.addQuad('flat',
+              [cx + Math.cos(a0)*r0, y, cz + Math.sin(a0)*r0],
+              [cx + Math.cos(a0)*r1, y, cz + Math.sin(a0)*r1],
+              [cx + Math.cos(a1)*r1, y, cz + Math.sin(a1)*r1],
+              [cx + Math.cos(a1)*r0, y, cz + Math.sin(a1)*r0],
+              [0, 1, 0], [0,0], [0,1], [1,1], [1,0], col, true, true
+            );
+          }
+        }
+        upload() {
+          this.dispose();
+          for (const b of this.buckets.values()) {
+            if (!b.data.length) continue;
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b.data), gl.STATIC_DRAW);
+            this.gpu.push({
+              buf,
+              count: b.data.length / 12,
+              tex: GL_TEX[b.texKey] || GL_TEX.flat,
+              blend: b.blend,
+              unlit: b.unlit
+            });
+          }
+        }
+        dispose() {
+          for (const g of this.gpu) gl.deleteBuffer(g.buf);
+          this.gpu = [];
+        }
+        draw(blendPass) {
+          for (const g of this.gpu) {
+            if (g.blend !== blendPass) continue;
+            gl.bindBuffer(gl.ARRAY_BUFFER, g.buf);
+            gl.vertexAttribPointer(LOC.aPos,   3, gl.FLOAT, false, 48, 0);
+            gl.vertexAttribPointer(LOC.aNorm,  3, gl.FLOAT, false, 48, 12);
+            gl.vertexAttribPointer(LOC.aUV,    2, gl.FLOAT, false, 48, 24);
+            gl.vertexAttribPointer(LOC.aColor, 4, gl.FLOAT, false, 48, 32);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, g.tex);
+            gl.uniform1i(LOC.uTex, 0);
+            gl.uniform1f(LOC.uUnlit, g.unlit ? 1.0 : 0.0);
+            gl.drawArrays(gl.TRIANGLES, 0, g.count);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 6. ARCHITECTURAL WALLS, DOORS, WINDOWS & FURNITURE BUILDERS
+      // =========================================================================
+      const COL = {
+        wallExt:    [0.95, 0.94, 0.91],
+        wallInt:    [0.96, 0.95, 0.92],
+        wallTop:    [0.24, 0.26, 0.30],
+        wallCore:   [0.84, 0.85, 0.87],
+        woodDark:   [0.38, 0.26, 0.17],
+        woodMid:    [0.58, 0.42, 0.28],
+        woodLight:  [0.78, 0.65, 0.50],
+        doorPanel:  [0.52, 0.37, 0.24],
+        doorFrame:  [0.32, 0.23, 0.16],
+        winFrame:   [0.28, 0.30, 0.34],
+        glass:      [0.64, 0.84, 0.96, 0.36],
+        frosted:    [0.82, 0.90, 0.94, 0.62],
+        white:      [0.97, 0.97, 0.96],
+        porcelain:  [0.96, 0.98, 0.99],
+        chrome:     [0.74, 0.77, 0.80],
+        darkMetal:  [0.20, 0.22, 0.25],
+        sofaCream:  [0.88, 0.84, 0.77],
+        sofaSand:   [0.78, 0.71, 0.61],
+        sofaTeal:   [0.36, 0.48, 0.50],
+        bedLinens:  [0.94, 0.93, 0.90],
+        duvetBlue:  [0.50, 0.61, 0.69],
+        duvetSage:  [0.54, 0.63, 0.55],
+        duvetWarm:  [0.72, 0.58, 0.48],
+        counter:    [0.54, 0.52, 0.50],
+        cabinet:    [0.83, 0.79, 0.73],
+        plant:      [0.32, 0.52, 0.34]
+      };
+
+      // Wall definition helper: segment along X or Z with optional openings (doors/windows)
+      // opening: { t0, t1, y0, y1, type: 'door'|'window'|'frosted'|'open', swing?: { ... } }
+      function addSegmentedWall(batch, axis, fixed, a0, a1, thick, H, col, openings = []) {
+        const half = thick * 0.5;
+        const sorted = [...openings].sort((a, b) => a.t0 - b.t0);
+        let cur = a0;
+
+        const emitBox = (u0, u1, y0, y1, boxCol = col, topCap = null, blend = false) => {
+          if (u1 - u0 <= 0.005 || y1 - y0 <= 0.005) return;
+          if (axis === 'x') {
+            batch.addBox(u0, y0, fixed - half, u1, y1, fixed + half, boxCol, 'flat', 0.5, topCap, blend);
+          } else {
+            batch.addBox(fixed - half, y0, u0, fixed + half, y1, u1, boxCol, 'flat', 0.5, topCap, blend);
+          }
+        };
+
+        for (const op of sorted) {
+          if (op.t0 > cur) {
+            emitBox(cur, op.t0, 0, H, col, COL.wallTop);
+          }
+          const sill = Math.min(op.y0, H);
+          const head = Math.min(op.y1, H);
+          // Sill wall below window
+          if (sill > 0.01) {
+            emitBox(op.t0, op.t1, 0, sill, col, sill >= H - 0.02 ? COL.wallTop : COL.wallExt);
+          }
+          // Lintel wall above door/window
+          if (H > head + 0.02) {
+            emitBox(op.t0, op.t1, head, H, col, COL.wallTop);
+          }
+
+          // Window frame & glass
+          if ((op.type === 'window' || op.type === 'frosted') && head > sill + 0.08) {
+            const ft = 0.045;
+            const gCol = op.type === 'frosted' ? COL.frosted : COL.glass;
+            if (axis === 'x') {
+              batch.addBox(op.t0, sill, fixed - half - 0.015, op.t1, sill + ft, fixed + half + 0.015, COL.winFrame);
+              batch.addBox(op.t0, head - ft, fixed - half, op.t1, head, fixed + half, COL.winFrame);
+              batch.addBox(op.t0, sill, fixed - half, op.t0 + ft, head, fixed + half, COL.winFrame);
+              batch.addBox(op.t1 - ft, sill, fixed - half, op.t1, head, fixed + half, COL.winFrame);
+              // Center mullion for wide windows
+              if (op.t1 - op.t0 > 1.4) {
+                const mid = (op.t0 + op.t1) * 0.5;
+                batch.addBox(mid - 0.02, sill + ft, fixed - 0.03, mid + 0.02, head - ft, fixed + 0.03, COL.winFrame);
+              }
+              batch.addBox(op.t0 + ft, sill + ft, fixed - 0.018, op.t1 - ft, head - ft, fixed + 0.018, gCol, 'flat', 1, gCol, true);
+            } else {
+              batch.addBox(fixed - half - 0.015, sill, op.t0, fixed + half + 0.015, sill + ft, op.t1, COL.winFrame);
+              batch.addBox(fixed - half, head - ft, op.t0, fixed + half, head, op.t1, COL.winFrame);
+              batch.addBox(fixed - half, sill, op.t0, fixed + half, head, op.t0 + ft, COL.winFrame);
+              batch.addBox(fixed - half, sill, op.t1 - ft, fixed + half, head, op.t1, COL.winFrame);
+              if (op.t1 - op.t0 > 1.4) {
+                const mid = (op.t0 + op.t1) * 0.5;
+                batch.addBox(fixed - 0.03, sill + ft, mid - 0.02, fixed + 0.03, head - ft, mid + 0.02, COL.winFrame);
+              }
+              batch.addBox(fixed - 0.018, sill + ft, op.t0 + ft, fixed + 0.018, head - ft, op.t1 - ft, gCol, 'flat', 1, gCol, true);
+            }
+          }
+
+          // Door frame + ajar door leaf + floor swing arc
+          if (op.type === 'door' && head > 0.15) {
+            const ft = 0.04;
+            const doorH = Math.min(2.12, H - 0.02);
+            const dw = (op.t1 - op.t0) - ft * 2;
+            const leafThick = 0.045;
+            if (axis === 'x') {
+              batch.addBox(op.t0, 0, fixed - half - 0.01, op.t0 + ft, doorH, fixed + half + 0.01, COL.doorFrame);
+              batch.addBox(op.t1 - ft, 0, fixed - half - 0.01, op.t1, doorH, fixed + half + 0.01, COL.doorFrame);
+              // Swing panel (open ~65° into room)
+              const dirZ = op.dir || 1; // +1 South, -1 North
+              const hingeX = op.hinge === 'end' ? op.t1 - ft : op.t0 + ft;
+              const signX = op.hinge === 'end' ? -1 : 1;
+              const openZ = fixed + dirZ * dw * 0.85;
+              const zMin = Math.min(fixed, openZ), zMax = Math.max(fixed, openZ);
+              batch.addBox(hingeX - leafThick*0.5, 0.02, zMin, hingeX + leafThick*0.5, doorH, zMax, COL.doorPanel);
+              // Swing arc on floor
+              const aStart = signX > 0 ? 0 : Math.PI;
+              const aEnd = dirZ > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+              if (signX < 0 && dirZ < 0) batch.addFloorArc(hingeX, fixed, dw, Math.PI, Math.PI * 1.5);
+              else if (signX < 0 && dirZ > 0) batch.addFloorArc(hingeX, fixed, dw, Math.PI * 0.5, Math.PI);
+              else if (signX > 0 && dirZ > 0) batch.addFloorArc(hingeX, fixed, dw, 0, Math.PI * 0.5);
+              else batch.addFloorArc(hingeX, fixed, dw, -Math.PI * 0.5, 0);
+            } else {
+              batch.addBox(fixed - half - 0.01, 0, op.t0, fixed + half + 0.01, doorH, op.t0 + ft, COL.doorFrame);
+              batch.addBox(fixed - half - 0.01, 0, op.t1 - ft, fixed + half + 0.01, doorH, op.t1, COL.doorFrame);
+              const dirX = op.dir || 1; // +1 East, -1 West
+              const hingeZ = op.hinge === 'end' ? op.t1 - ft : op.t0 + ft;
+              const signZ = op.hinge === 'end' ? -1 : 1;
+              const openX = fixed + dirX * dw * 0.85;
+              const xMin = Math.min(fixed, openX), xMax = Math.max(fixed, openX);
+              batch.addBox(xMin, 0.02, hingeZ - leafThick*0.5, xMax, doorH, hingeZ + leafThick*0.5, COL.doorPanel);
+              if (dirX > 0 && signZ > 0) batch.addFloorArc(fixed, hingeZ, dw, 0, Math.PI * 0.5);
+              else if (dirX > 0 && signZ < 0) batch.addFloorArc(fixed, hingeZ, dw, -Math.PI * 0.5, 0);
+              else if (dirX < 0 && signZ > 0) batch.addFloorArc(fixed, hingeZ, dw, Math.PI * 0.5, Math.PI);
+              else batch.addFloorArc(fixed, hingeZ, dw, Math.PI, Math.PI * 1.5);
+            }
+          }
+          cur = op.t1;
+        }
+        if (a1 > cur) {
+          emitBox(cur, a1, 0, H, col, COL.wallTop);
+        }
+      }
+
+      // Build static floors & structural base slab
+      function buildFloors(showCore) {
+        const b = new BatchSet();
+        // Ground architectural plinth underneath the apartment
+        b.addBox(-0.55, -0.32, -0.55, 15.05, -0.02, 11.75, [0.30, 0.32, 0.36], 'concrete', 0.25, [0.36, 0.38, 0.42]);
+        b.addBox(6.85, -0.32, 11.15, 14.90, -0.02, 15.55, [0.30, 0.32, 0.36], 'concrete', 0.25, [0.36, 0.38, 0.42]);
+        if (showCore) {
+          b.addBox(0.35, -0.32, 11.15, 7.20, -0.02, 16.85, [0.27, 0.29, 0.33], 'concrete', 0.25, [0.33, 0.35, 0.39]);
+        }
+
+        // Room floor tiles
+        for (const r of ROOMS) {
+          if (r.isCore && !showCore) continue;
+          const rects = [{ x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1 }, ...(r.extraRects || [])];
+          const uvScale = r.floor === 'wood' ? 0.55 : r.floor === 'bath' ? 0.9 : r.floor === 'marble' ? 0.45 : 0.6;
+          for (const rc of rects) {
+            b.addBox(rc.x0, -0.02, rc.z0, rc.x1, 0.0, rc.z1, r.tint, r.floor, uvScale, r.tint);
+          }
+        }
+
+        // Entry directional triangles in Lobby (matching the original floor plan!)
+        if (showCore) {
+          const triCol = [0.95, 0.95, 0.95, 0.85];
+          const arr = b.bucket('flat', true, true);
+          // Family entry triangle (pointing North)
+          b.pushTri(arr, [6.20, 0.015, 11.75], [6.80, 0.015, 11.75], [6.50, 0.015, 11.35], [0,1,0], [0,0],[1,0],[0.5,1], triCol);
+          // Guest entry triangle (pointing East)
+          b.pushTri(arr, [6.65, 0.015, 11.75], [6.65, 0.015, 12.25], [7.08, 0.015, 12.00], [0,1,0], [0,0],[1,0],[0.5,1], triCol);
+        }
+
+        b.upload();
+        return b;
+      }
+
+      // Build dynamic walls/doors/windows at current height H
+      function buildWalls(H, showCore) {
+        const b = new BatchSet();
+        const E = 0.22; // Exterior thickness
+        const I = 0.14; // Interior thickness
+
+        // ---- EXTERIOR WALLS ----
+        // North wall (z = 0)
+        addSegmentedWall(b, 'x', 0.0, -0.11, 14.61, E, H, COL.wallExt, [
+          { t0: 1.45, t1: 3.05, y0: 0.90, y1: 2.30, type: 'window' },
+          { t0: 4.90, t1: 5.70, y0: 1.45, y1: 2.30, type: 'frosted' },
+          { t0: 7.40, t1: 9.00, y0: 0.90, y1: 2.30, type: 'window' },
+          { t0: 11.70, t1: 13.30, y0: 0.90, y1: 2.30, type: 'window' }
+        ]);
+        // West wall (x = 0)
+        addSegmentedWall(b, 'z', 0.0, 0.0, 11.31, E, H, COL.wallExt, [
+          { t0: 4.45, t1: 5.25, y0: 1.45, y1: 2.30, type: 'frosted' },
+          { t0: 7.95, t1: 9.85, y0: 0.85, y1: 2.30, type: 'window' }
+        ]);
+        // East wall upper (x = 14.50, z = 0..11.20)
+        addSegmentedWall(b, 'z', 14.50, 0.0, 11.31, E, H, COL.wallExt, [
+          { t0: 1.15, t1: 2.75, y0: 0.90, y1: 2.30, type: 'window' },
+          { t0: 4.45, t1: 5.25, y0: 1.45, y1: 2.30, type: 'frosted' },
+          { t0: 6.30, t1: 9.95, y0: 0.65, y1: 2.38, type: 'window' }
+        ]);
+        // East wall Majlis step-in (x = 14.35, z = 11.20..15.11)
+        addSegmentedWall(b, 'z', 14.35, 11.20, 15.11, E, H, COL.wallExt, [
+          { t0: 12.15, t1: 14.05, y0: 0.80, y1: 2.35, type: 'window' }
+        ]);
+        // South wall of Master & Maid (z = 11.20, x = 0..5.70)
+        addSegmentedWall(b, 'x', 11.20, -0.11, 5.70, E, H, COL.wallExt);
+        // South wall of Family Entry (z = 11.20, x = 5.70..7.20) with Family Entry Door
+        addSegmentedWall(b, 'x', 11.20, 5.70, 7.20, E, H, COL.wallExt, [
+          { t0: 5.95, t1: 6.95, y0: 0, y1: 2.15, type: 'door', dir: -1, hinge: 'start' }
+        ]);
+        // West wall of Guest Entry & Guest Bath (x = 7.20, z = 11.20..15.11) with Guest Entry Door
+        addSegmentedWall(b, 'z', 7.20, 11.20, 15.11, E, H, COL.wallExt, [
+          { t0: 11.55, t1: 12.50, y0: 0, y1: 2.15, type: 'door', dir: 1, hinge: 'start' }
+        ]);
+        // South wall of Guest Bath & Majlis (z = 15.00, x = 7.20..14.46)
+        addSegmentedWall(b, 'x', 15.00, 7.09, 14.46, E, H, COL.wallExt);
+
+        // ---- INTERIOR WALLS ----
+        // Bed 1 east wall (x = 4.50, z = 0..4.00) with door
+        addSegmentedWall(b, 'z', 4.50, 0.0, 4.00, I, H, COL.wallInt, [
+          { t0: 3.00, t1: 3.90, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'end' }
+        ]);
+        // Bath 2 east / Bed 2 west wall (x = 6.10, z = 0..4.00) with Bed 2 door
+        addSegmentedWall(b, 'z', 6.10, 0.0, 4.00, I, H, COL.wallInt, [
+          { t0: 3.00, t1: 3.90, y0: 0, y1: 2.12, type: 'door', dir: 1, hinge: 'end' }
+        ]);
+        // Bath 2 south wall (z = 2.70, x = 4.50..6.10) with Bath 2 door
+        addSegmentedWall(b, 'x', 2.70, 4.50, 6.10, I, H, COL.wallInt, [
+          { t0: 4.75, t1: 5.55, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'start' }
+        ]);
+        // Bed 2 / Bed 3 divider (x = 10.50, z = 0..4.00)
+        addSegmentedWall(b, 'z', 10.50, 0.0, 4.00, I, H, COL.wallInt);
+
+        // North corridor wall line (z = 4.00)
+        addSegmentedWall(b, 'x', 4.00, 0.0, 4.50, I, H, COL.wallInt);
+        addSegmentedWall(b, 'x', 4.00, 6.10, 10.50, I, H, COL.wallInt);
+        // Bed 3 / Bath 3 divider (z = 4.00, x = 11.90..14.50)
+        addSegmentedWall(b, 'x', 4.00, 11.90, 14.50, I, H, COL.wallInt);
+
+        // Bed 3 Suite vestibule west wall (x = 10.50, z = 4.00..5.70) with Suite door
+        addSegmentedWall(b, 'z', 10.50, 4.00, 5.70, I, H, COL.wallInt, [
+          { t0: 4.45, t1: 5.35, y0: 0, y1: 2.12, type: 'door', dir: 1, hinge: 'end' }
+        ]);
+        // Bath 3 west wall (x = 11.90, z = 4.00..5.70) with Bath 3 door
+        addSegmentedWall(b, 'z', 11.90, 4.00, 5.70, I, H, COL.wallInt, [
+          { t0: 4.30, t1: 5.10, y0: 0, y1: 2.12, type: 'door', dir: 1, hinge: 'start' }
+        ]);
+        // Bed 3 Suite south wall (z = 5.70, x = 10.50..14.50)
+        addSegmentedWall(b, 'x', 5.70, 10.50, 14.50, I, H, COL.wallInt);
+
+        // Master Suite east wall (x = 4.00, z = 4.00..11.20) with Master Suite door
+        addSegmentedWall(b, 'z', 4.00, 4.00, 11.20, I, H, COL.wallInt, [
+          { t0: 4.25, t1: 5.15, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'start' }
+        ]);
+        // Master Bath east wall (x = 2.60, z = 4.00..5.70) with door
+        addSegmentedWall(b, 'z', 2.60, 4.00, 5.70, I, H, COL.wallInt, [
+          { t0: 4.75, t1: 5.55, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'end' }
+        ]);
+        // Master Bath / Closet divider (z = 5.70, x = 0..2.60)
+        addSegmentedWall(b, 'x', 5.70, 0.0, 2.60, I, H, COL.wallInt);
+        // Closet / Master Bedroom divider (z = 7.05, x = 0..2.60)
+        addSegmentedWall(b, 'x', 7.05, 0.0, 2.60, I, H, COL.wallInt);
+
+        // Service / Maid Strip walls
+        // North wall of Air Shaft & Kitchen (z = 5.50, x = 4.00..9.20)
+        addSegmentedWall(b, 'x', 5.50, 4.00, 9.20, I, H, COL.wallInt);
+        // South wall of Air Shaft (z = 6.70, x = 4.00..5.70) with high vent window
+        addSegmentedWall(b, 'x', 6.70, 4.00, 5.70, I, H, COL.wallInt, [
+          { t0: 4.55, t1: 5.15, y0: 1.55, y1: 2.25, type: 'frosted' }
+        ]);
+        // East wall of Maid Strip (x = 5.70, z = 5.50..11.20) with Laundry door to Family Entry
+        addSegmentedWall(b, 'z', 5.70, 5.50, 11.20, I, H, COL.wallInt, [
+          { t0: 5.80, t1: 6.40, y0: 1.55, y1: 2.25, type: 'frosted' },
+          { t0: 10.05, t1: 10.90, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'end' }
+        ]);
+        // Maid Bath / Maid Room divider (z = 7.90, x = 4.00..5.70)
+        addSegmentedWall(b, 'x', 7.90, 4.00, 5.70, I, H, COL.wallInt, [
+          { t0: 4.85, t1: 5.55, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'end' }
+        ]);
+        // Maid Room / Laundry divider (z = 9.90, x = 4.00..5.70)
+        addSegmentedWall(b, 'x', 9.90, 4.00, 5.70, I, H, COL.wallInt, [
+          { t0: 4.85, t1: 5.55, y0: 0, y1: 2.12, type: 'door', dir: -1, hinge: 'end' }
+        ]);
+
+        // Kitchen south wall (z = 9.60, x = 5.70..9.20)
+        addSegmentedWall(b, 'x', 9.60, 5.70, 9.20, I, H, COL.wallInt);
+        // Kitchen east semi-open wall (breakfast counter opening + walkway)
+        addSegmentedWall(b, 'z', 9.20, 5.50, 9.60, I, H, COL.wallInt, [
+          { t0: 6.00, t1: 8.20, y0: 0.92, y1: 2.25, type: 'open' },
+          { t0: 8.20, t1: 9.40, y0: 0.0,  y1: 2.25, type: 'open' }
+        ]);
+
+        // Family Entry / Guest Entry connecting wall (z = 11.20, x = 7.20..9.10)
+        addSegmentedWall(b, 'x', 11.20, 7.20, 9.10, I, H, COL.wallInt, [
+          { t0: 7.65, t1: 8.55, y0: 0, y1: 2.12, type: 'door', dir: 1, hinge: 'start' }
+        ]);
+        // Living / Majlis acoustic divider (z = 11.20, x = 9.10..14.46)
+        addSegmentedWall(b, 'x', 11.20, 9.10, 14.46, I + 0.04, H, COL.wallInt);
+        // Guest Entry + Bath / Majlis divider (x = 9.10, z = 11.20..15.00) with Majlis door
+        addSegmentedWall(b, 'z', 9.10, 11.20, 15.00, I, H, COL.wallInt, [
+          { t0: 11.55, t1: 12.50, y0: 0, y1: 2.12, type: 'door', dir: 1, hinge: 'start' }
+        ]);
+        // Guest Entry / Guest Bath divider (z = 12.80, x = 7.20..9.10)
+        addSegmentedWall(b, 'x', 12.80, 7.20, 9.10, I, H, COL.wallInt, [
+          { t0: 8.15, t1: 8.95, y0: 0, y1: 2.12, type: 'door', dir: 1, hinge: 'end' }
+        ]);
+
+        // ---- BUILDING COMMON CORE (Stairs & 2 Elevators) ----
+        if (showCore) {
+          const coreH = Math.min(H, 2.35);
+          // Stairwell west wall
+          addSegmentedWall(b, 'z', 0.70, 11.20, 16.40, E, coreH, COL.wallCore, [
+            { t0: 11.35, t1: 12.10, y0: 0.90, y1: 2.15, type: 'window' },
+            { t0: 14.80, t1: 15.80, y0: 0.90, y1: 2.15, type: 'window' }
+          ]);
+          // Stairwell & Elevators south wall
+          addSegmentedWall(b, 'x', 16.40, 0.59, 5.61, E, coreH, COL.wallCore);
+          // Wall between Stairs & Elevators
+          addSegmentedWall(b, 'z', 3.60, 12.20, 16.40, I, coreH, COL.wallCore);
+          // Divider between Elevator 1 & Elevator 2
+          addSegmentedWall(b, 'x', 14.30, 3.60, 5.50, I, coreH, COL.wallCore);
+          // North wall of Elevators (facing stairwell vestibule)
+          addSegmentedWall(b, 'x', 12.20, 3.60, 5.50, I, coreH, COL.wallCore);
+          // East wall of Elevators facing Main Lobby (with 2 metallic elevator doors!)
+          addSegmentedWall(b, 'z', 5.50, 12.20, 16.40, I, coreH, COL.wallCore, [
+            { t0: 12.65, t1: 13.75, y0: 0, y1: 2.12, type: 'open' },
+            { t0: 14.75, t1: 15.85, y0: 0, y1: 2.12, type: 'open' }
+          ]);
+          // Metallic elevator doors
+          const edH = Math.min(2.10, coreH - 0.02);
+          b.addBox(5.46, 0, 12.68, 5.54, edH, 13.72, COL.chrome);
+          b.addBox(5.48, 0, 13.19, 5.55, edH, 13.21, COL.darkMetal);
+          b.addBox(5.46, 0, 14.78, 5.54, edH, 15.82, COL.chrome);
+          b.addBox(5.48, 0, 15.29, 5.55, edH, 15.31, COL.darkMetal);
+
+          // Staircase 3D steps (2 flights U-stair)
+          const steps = 9;
+          const stairStart = 12.50, stairEnd = 15.10;
+          const stepD = (stairEnd - stairStart) / steps;
+          const stepH = Math.min(0.17, (coreH * 0.72) / (steps * 2));
+          // Right flight going down (East side of stairwell: x = 2.20..3.48)
+          for (let i = 0; i < steps; i++) {
+            const yTop = (i + 1) * stepH;
+            b.addBox(2.22, 0, stairStart + i * stepD, 3.48, yTop, stairStart + (i + 1) * stepD, [0.78, 0.76, 0.73], 'concrete', 0.8);
+          }
+          // Mid landing (z = 15.10..16.25)
+          const midY = steps * stepH;
+          b.addBox(0.84, 0, stairEnd, 3.48, midY, 16.25, [0.76, 0.74, 0.71], 'concrete', 0.6);
+          // Left flight going up (West side: x = 0.84..2.10)
+          for (let i = 0; i < steps; i++) {
+            const yTop = midY + (i + 1) * stepH;
+            const zA = stairEnd - (i + 1) * stepD;
+            const zB = stairEnd - i * stepD;
+            b.addBox(0.84, 0, zA, 2.10, yTop, zB, [0.78, 0.76, 0.73], 'concrete', 0.8);
+          }
+          // Central handrail divider wall
+          b.addBox(2.11, 0, stairStart, 2.21, Math.min(midY + 0.9, coreH), stairEnd, COL.wallCore);
+        }
+
+        b.upload();
+        return b;
+      }
+
+      // ---- FURNITURE PRIMITIVE HELPERS ----
+      function addBed(b, x, z, w, l, dir, duvetCol) {
+        // dir: 'N' (head at z0), 'S' (head at z1), 'W' (head at x0), 'E' (head at x1)
+        b.addAO(x, z, x + w, z + l, 0.45);
+        // Frame
+        b.addBox(x, 0.06, z, x + w, 0.30, z + l, COL.woodDark);
+        // Mattress
+        b.addBox(x + 0.05, 0.30, z + 0.05, x + w - 0.05, 0.50, z + l - 0.05, COL.bedLinens);
+        const hbH = 1.05;
+        if (dir === 'W') {
+          b.addBox(x, 0.06, z, x + 0.10, hbH, z + l, COL.woodMid);
+          b.addBox(x + 0.55, 0.49, z + 0.03, x + w - 0.03, 0.55, z + l - 0.03, duvetCol);
+          b.addBox(x + 0.14, 0.50, z + 0.12, x + 0.48, 0.61, z + l - 0.12, COL.white);
+        } else if (dir === 'E') {
+          b.addBox(x + w - 0.10, 0.06, z, x + w, hbH, z + l, COL.woodMid);
+          b.addBox(x + 0.03, 0.49, z + 0.03, x + w - 0.55, 0.55, z + l - 0.03, duvetCol);
+          b.addBox(x + w - 0.48, 0.50, z + 0.12, x + w - 0.14, 0.61, z + l - 0.12, COL.white);
+        } else if (dir === 'N') {
+          b.addBox(x, 0.06, z, x + w, hbH, z + 0.11, COL.woodMid);
+          b.addBox(x + 0.03, 0.49, z + 0.62, x + w - 0.03, 0.55, z + l - 0.03, duvetCol);
+          const pw = (w - 0.36) * 0.5;
+          b.addBox(x + 0.14, 0.50, z + 0.15, x + 0.14 + pw, 0.62, z + 0.52, COL.white);
+          b.addBox(x + w - 0.14 - pw, 0.50, z + 0.15, x + w - 0.14, 0.62, z + 0.52, COL.white);
+        } else { // 'S'
+          b.addBox(x, 0.06, z + l - 0.11, x + w, hbH, z + l, COL.woodMid);
+          b.addBox(x + 0.03, 0.49, z + 0.03, x + w - 0.03, 0.55, z + l - 0.62, duvetCol);
+          const pw = (w - 0.36) * 0.5;
+          b.addBox(x + 0.14, 0.50, z + l - 0.52, x + 0.14 + pw, 0.62, z + l - 0.15, COL.white);
+          b.addBox(x + w - 0.14 - pw, 0.50, z + l - 0.52, x + w - 0.14, 0.62, z + l - 0.15, COL.white);
+        }
+      }
+
+      function addNightstand(b, cx, cz, lamp = true) {
+        b.addAO(cx - 0.24, cz - 0.22, cx + 0.24, cz + 0.22, 0.35);
+        b.addBox(cx - 0.24, 0.05, cz - 0.22, cx + 0.24, 0.52, cz + 0.22, COL.woodMid);
+        b.addBox(cx - 0.26, 0.52, cz - 0.24, cx + 0.26, 0.55, cz + 0.24, COL.woodLight);
+        if (lamp) {
+          b.addCylinder(cx, 0.55, cz, 0.04, 0.68, COL.chrome, 10);
+          b.addCylinder(cx, 0.68, cz, 0.11, 0.86, [0.98, 0.94, 0.84], 12);
+        }
+      }
+
+      function addSofa(b, x0, z0, x1, z1, backSide, col = COL.sofaCream) {
+        b.addAO(x0, z0, x1, z1, 0.44);
+        const seatH = 0.42, backH = 0.82, bt = 0.20, armW = 0.14;
+        // Base plinth + seat cushions
+        b.addBox(x0 + 0.03, 0.06, z0 + 0.03, x1 - 0.03, 0.22, z1 - 0.03, COL.woodDark);
+        b.addBox(x0, 0.22, z0, x1, seatH, z1, col);
+        // Backrest + armrests
+        if (backSide === 'N') {
+          b.addBox(x0, seatH, z0, x1, backH, z0 + bt, col);
+          b.addBox(x0, 0.22, z0, x0 + armW, 0.62, z1, col);
+          b.addBox(x1 - armW, 0.22, z0, x1, 0.62, z1, col);
+        } else if (backSide === 'S') {
+          b.addBox(x0, seatH, z1 - bt, x1, backH, z1, col);
+          b.addBox(x0, 0.22, z0, x0 + armW, 0.62, z1, col);
+          b.addBox(x1 - armW, 0.22, z0, x1, 0.62, z1, col);
+        } else if (backSide === 'E') {
+          b.addBox(x1 - bt, seatH, z0, x1, backH, z1, col);
+          b.addBox(x0, 0.22, z0, x1, 0.62, z0 + armW, col);
+          b.addBox(x0, 0.22, z1 - armW, x1, 0.62, z1, col);
+        } else if (backSide === 'W') {
+          b.addBox(x0, seatH, z0, x0 + bt, backH, z1, col);
+          b.addBox(x0, 0.22, z0, x1, 0.62, z0 + armW, col);
+          b.addBox(x0, 0.22, z1 - armW, x1, 0.62, z1, col);
+        }
+      }
+
+      function addChair(b, cx, cz, face) {
+        const s = 0.22;
+        b.addAO(cx - s, cz - s, cx + s, cz + s, 0.30);
+        // Legs
+        const lg = 0.035;
+        b.addBox(cx - s, 0, cz - s, cx - s + lg, 0.44, cz - s + lg, COL.woodDark);
+        b.addBox(cx + s - lg, 0, cz - s, cx + s, 0.44, cz - s + lg, COL.woodDark);
+        b.addBox(cx - s, 0, cz + s - lg, cx - s + lg, 0.44, cz + s, COL.woodDark);
+        b.addBox(cx + s - lg, 0, cz + s - lg, cx + s, 0.44, cz + s, COL.woodDark);
+        // Seat
+        b.addBox(cx - s, 0.44, cz - s, cx + s, 0.49, cz + s, COL.sofaSand);
+        // Backrest
+        if (face === 'S') b.addBox(cx - s, 0.49, cz - s, cx + s, 0.88, cz - s + 0.05, COL.woodMid);
+        if (face === 'N') b.addBox(cx - s, 0.49, cz + s - 0.05, cx + s, 0.88, cz + s, COL.woodMid);
+        if (face === 'E') b.addBox(cx - s, 0.49, cz - s, cx - s + 0.05, 0.88, cz + s, COL.woodMid);
+        if (face === 'W') b.addBox(cx + s - 0.05, 0.49, cz - s, cx + s, 0.88, cz + s, COL.woodMid);
+      }
+
+      function addDesk(b, x0, z0, x1, z1, chairSide) {
+        b.addAO(x0, z0, x1, z1, 0.35);
+        b.addBox(x0, 0.72, z0, x1, 0.76, z1, COL.woodLight);
+        b.addBox(x0 + 0.03, 0, z0 + 0.03, x0 + 0.09, 0.72, z1 - 0.03, COL.woodMid);
+        b.addBox(x1 - 0.09, 0, z0 + 0.03, x1 - 0.03, 0.72, z1 - 0.03, COL.woodMid);
+        const cx = (x0 + x1) * 0.5;
+        const cz = chairSide === 'N' ? z0 - 0.30 : z1 + 0.30;
+        addChair(b, cx, cz, chairSide === 'N' ? 'S' : 'N');
+      }
+
+      function addBathtub(b, x0, z0, x1, z1) {
+        b.addAO(x0, z0, x1, z1, 0.35);
+        const rim = 0.09;
+        // Outer tub shell
+        b.addBox(x0, 0, z0, x1, 0.54, z1, COL.porcelain);
+        // Recessed interior basin illusion (cool pale aqua water/shadow)
+        b.addBox(x0 + rim, 0.54, z0 + rim, x1 - rim, 0.555, z1 - rim, [0.76, 0.87, 0.92]);
+        // Faucet chrome tap
+        const cx = (x0 + x1) * 0.5;
+        b.addBox(cx - 0.08, 0.54, z0 + 0.04, cx + 0.08, 0.66, z0 + 0.12, COL.chrome);
+      }
+
+      function addToilet(b, cx, cz, dir) {
+        b.addAO(cx - 0.22, cz - 0.22, cx + 0.22, cz + 0.22, 0.30);
+        b.addCylinder(cx, 0, cz, 0.18, 0.40, COL.porcelain, 12);
+        const o = 0.20;
+        if (dir === 'S') b.addBox(cx - 0.19, 0.36, cz - o - 0.10, cx + 0.19, 0.76, cz - o + 0.08, COL.porcelain);
+        if (dir === 'N') b.addBox(cx - 0.19, 0.36, cz + o - 0.08, cx + 0.19, 0.76, cz + o + 0.10, COL.porcelain);
+        if (dir === 'E') b.addBox(cx - o - 0.10, 0.36, cz - 0.19, cx - o + 0.08, 0.76, cz + 0.19, COL.porcelain);
+        if (dir === 'W') b.addBox(cx + o - 0.08, 0.36, cz - 0.19, cx + o + 0.10, 0.76, cz + 0.19, COL.porcelain);
+      }
+
+      function addVanitySink(b, x0, z0, x1, z1) {
+        b.addAO(x0, z0, x1, z1, 0.32);
+        b.addBox(x0, 0.12, z0, x1, 0.80, z1, COL.cabinet);
+        b.addBox(x0 - 0.02, 0.80, z0 - 0.02, x1 + 0.02, 0.84, z1 + 0.02, COL.porcelain);
+        b.addBox((x0+x1)*0.5 - 0.16, 0.84, (z0+z1)*0.5 - 0.12, (x0+x1)*0.5 + 0.16, 0.86, (z0+z1)*0.5 + 0.12, [0.80, 0.86, 0.90]);
+      }
+
+      function addWardrobe(b, x0, z0, x1, z1) {
+        b.addAO(x0, z0, x1, z1, 0.40);
+        b.addBox(x0, 0, z0, x1, 2.15, z1, COL.woodLight);
+        b.addBox(x0 + 0.02, 2.15, z0 + 0.02, x1 - 0.02, 2.20, z1 - 0.02, COL.woodMid);
+      }
+
+      function addPlant(b, cx, cz) {
+        b.addAO(cx - 0.22, cz - 0.22, cx + 0.22, cz + 0.22, 0.30);
+        b.addCylinder(cx, 0, cz, 0.18, 0.38, [0.76, 0.56, 0.44], 10);
+        b.addCylinder(cx, 0.38, cz, 0.24, 0.92, COL.plant, 10);
+        b.addCylinder(cx + 0.06, 0.75, cz - 0.04, 0.16, 1.15, [0.38, 0.60, 0.38], 10);
+      }
+
+      function buildFurniture() {
+        const b = new BatchSet();
+
+        // === 1. BEDROOM 1 (Top-Left: x 0..4.5, z 0..4.0) ===
+        // 2 twin beds against West wall + shared nightstand
+        addBed(b, 0.16, 0.22, 1.95, 1.05, 'W', COL.duvetBlue);
+        addNightstand(b, 0.42, 1.56, true);
+        addBed(b, 0.16, 1.88, 1.95, 1.05, 'W', COL.duvetBlue);
+        // 2 study desks along South wall
+        addDesk(b, 0.30, 3.30, 1.45, 3.86, 'N');
+        addDesk(b, 1.65, 3.30, 2.80, 3.86, 'N');
+        // Built-in wardrobe on East wall (north portion)
+        addWardrobe(b, 3.82, 0.16, 4.40, 2.55);
+
+        // === 2. BATHROOM 2 (x 4.5..6.1, z 0..2.7) ===
+        addBathtub(b, 4.62, 0.14, 5.98, 0.88);
+        addToilet(b, 4.86, 1.45, 'E');
+        addVanitySink(b, 5.56, 1.55, 6.00, 2.25);
+
+        // === 3. BEDROOM 2 (x 6.1..10.5, z 0..4.0) ===
+        // Built-in wardrobe on West wall
+        addWardrobe(b, 6.20, 0.16, 6.78, 2.55);
+        // 2 twin beds against East wall + nightstand
+        addBed(b, 8.42, 0.22, 1.95, 1.05, 'E', COL.duvetSage);
+        addNightstand(b, 10.12, 1.56, true);
+        addBed(b, 8.42, 1.88, 1.95, 1.05, 'E', COL.duvetSage);
+        // 2 study desks along South wall
+        addDesk(b, 7.65, 3.30, 8.80, 3.86, 'N');
+        addDesk(b, 9.00, 3.30, 10.15, 3.86, 'N');
+
+        // === 4. BEDROOM 3 (Top-Right: x 10.5..14.5, z 0..4.0) ===
+        // Rug under King bed
+        b.addBox(11.35, 0.002, 0.45, 13.75, 0.015, 2.65, [0.87, 0.83, 0.77], 'rug', 0.4);
+        addBed(b, 11.65, 0.16, 1.80, 2.05, 'N', COL.duvetWarm);
+        addNightstand(b, 11.28, 0.42, true);
+        addNightstand(b, 13.82, 0.42, true);
+        addWardrobe(b, 10.60, 0.65, 11.18, 3.10);
+        // Vanity dresser along South wall
+        addDesk(b, 12.25, 3.36, 13.65, 3.86, 'N');
+
+        // === 5. BATHROOM 3 (x 11.9..14.5, z 4.0..5.7) ===
+        addBathtub(b, 13.65, 4.12, 14.36, 5.58);
+        addToilet(b, 13.05, 4.38, 'S');
+        addVanitySink(b, 12.25, 5.18, 13.05, 5.58);
+
+        // === 6. MASTER SUITE (Left: x 0..4.0, z 4.0..11.2) ===
+        // Master Bath (x 0..2.6, z 4.0..5.7)
+        addBathtub(b, 0.15, 4.12, 0.88, 5.58);
+        addToilet(b, 1.40, 4.38, 'S');
+        addVanitySink(b, 1.80, 4.12, 2.48, 4.62);
+        // Walk-in Closet (x 0..2.6, z 5.7..7.05): L-shaped fitted wardrobes
+        addWardrobe(b, 0.14, 5.80, 0.70, 6.95);
+        addWardrobe(b, 0.70, 6.45, 2.48, 6.95);
+        // Master Bedroom (x 0..4.0, z 7.05..11.20)
+        b.addBox(0.55, 0.002, 8.45, 3.35, 0.015, 10.95, [0.85, 0.80, 0.74], 'rug', 0.35);
+        addBed(b, 1.00, 8.95, 1.95, 2.10, 'S', COL.duvetWarm);
+        addNightstand(b, 0.62, 10.75, true);
+        addNightstand(b, 3.32, 10.75, true);
+        // Vanity + stool against Closet wall (North)
+        addDesk(b, 0.85, 7.16, 2.25, 7.66, 'S');
+        addPlant(b, 3.55, 7.55);
+
+        // === 7. MAID SUITE & LAUNDRY (x 4.0..5.7, z 6.7..11.2) ===
+        // Maid Bath
+        addToilet(b, 4.85, 7.02, 'S');
+        addVanitySink(b, 4.10, 7.10, 4.52, 7.60);
+        // Maid Room single bed
+        addBed(b, 4.12, 8.05, 0.90, 1.75, 'N', COL.duvetBlue);
+        // Laundry washer + dryer (x 4.12..4.75, z 10.05..11.08)
+        b.addAO(4.12, 10.05, 4.72, 11.08, 0.35);
+        b.addBox(4.12, 0, 10.06, 4.70, 0.86, 10.55, COL.white);
+        b.addCylinder(4.71, 0.45, 10.30, 0.16, 0.47, COL.darkMetal, 10);
+        b.addBox(4.12, 0, 10.58, 4.70, 0.86, 11.07, COL.white);
+        b.addCylinder(4.71, 0.45, 10.82, 0.16, 0.47, COL.darkMetal, 10);
+
+        // === 8. KITCHEN (x 5.7..9.2, z 5.5..9.6) ===
+        // West counter with double sink
+        b.addBox(5.80, 0, 5.62, 6.45, 0.90, 9.48, COL.cabinet);
+        b.addBox(5.80, 0.90, 5.62, 6.48, 0.94, 9.48, COL.counter);
+        // Double stainless sink
+        b.addBox(5.92, 0.94, 7.10, 6.38, 0.96, 8.10, COL.chrome);
+        b.addBox(5.98, 0.955, 7.16, 6.32, 0.965, 7.56, [0.45, 0.50, 0.55]);
+        b.addBox(5.98, 0.955, 7.64, 6.32, 0.965, 8.04, [0.45, 0.50, 0.55]);
+        // North counter + Stainless Fridge
+        b.addBox(6.45, 0, 5.62, 8.35, 0.90, 6.26, COL.cabinet);
+        b.addBox(6.45, 0.90, 5.62, 8.35, 0.94, 6.28, COL.counter);
+        b.addBox(8.38, 0, 5.62, 9.10, 1.92, 6.34, COL.chrome);
+        // South counter + 4-Burner Stove
+        b.addBox(6.45, 0, 8.86, 8.55, 0.90, 9.48, COL.cabinet);
+        b.addBox(6.45, 0.90, 8.84, 8.55, 0.94, 9.48, COL.counter);
+        b.addBox(7.05, 0.94, 8.92, 7.90, 0.97, 9.42, COL.darkMetal);
+        // 4 burners
+        for (const [bx, bz] of [[7.26, 9.06], [7.68, 9.06], [7.26, 9.28], [7.68, 9.28]]) {
+          b.addCylinder(bx, 0.97, bz, 0.08, 0.99, COL.chrome, 10);
+        }
+        // Breakfast bar counter along East pass-through (z 6.0..8.15)
+        b.addBox(8.92, 0, 6.00, 9.38, 0.92, 8.15, COL.cabinet);
+        b.addBox(8.88, 0.92, 5.96, 9.44, 0.96, 8.20, COL.woodLight);
+
+        // === 9. FAMILY DINING & LIVING ROOM (x 9.2..14.5, z 5.5..11.2) ===
+        // Dining Rug + 8-Seat Dining Table (طعام عائلي)
+        b.addBox(10.45, 0.002, 5.95, 13.75, 0.014, 8.10, [0.86, 0.82, 0.76], 'rug', 0.35);
+        b.addAO(11.15, 6.50, 13.05, 7.55, 0.42);
+        // Table top & legs
+        b.addBox(11.15, 0.72, 6.55, 13.05, 0.78, 7.50, COL.woodDark);
+        for (const [lx, lz] of [[11.25, 6.65], [12.90, 6.65], [11.25, 7.35], [12.90, 7.35]]) {
+          b.addBox(lx, 0, lz, lx + 0.08, 0.72, lz + 0.08, COL.woodDark);
+        }
+        // Centerpiece vase
+        b.addCylinder(12.10, 0.78, 7.02, 0.11, 0.96, COL.porcelain, 10);
+        // 8 Dining chairs (3 North, 3 South, 1 West, 1 East)
+        for (const cx of [11.50, 12.10, 12.70]) {
+          addChair(b, cx, 6.26, 'S');
+          addChair(b, cx, 7.78, 'N');
+        }
+        addChair(b, 10.85, 7.02, 'E');
+        addChair(b, 13.35, 7.02, 'W');
+
+        // Family Living Area (صالة معيشة)
+        b.addBox(10.55, 0.002, 8.35, 14.15, 0.015, 10.75, [0.85, 0.80, 0.72], 'rug', 0.35);
+        // L-Shaped Sectional Sofa (along East wall & North return)
+        addSofa(b, 13.30, 8.40, 14.28, 10.65, 'E', COL.sofaCream);
+        addSofa(b, 11.45, 8.40, 13.32, 9.32, 'N', COL.sofaCream);
+        // Throw pillows
+        b.addBox(13.86, 0.42, 9.55, 14.05, 0.64, 9.95, COL.sofaTeal);
+        b.addBox(12.10, 0.42, 8.62, 12.50, 0.64, 8.80, COL.sofaTeal);
+        // Coffee table
+        b.addAO(11.35, 9.55, 12.75, 10.35, 0.38);
+        b.addBox(11.35, 0.04, 9.55, 12.75, 0.36, 10.35, COL.woodMid);
+        b.addBox(11.40, 0.36, 9.60, 12.70, 0.40, 10.30, COL.glass, 'flat', 1, COL.glass, true);
+        // Media Console & Flat-Screen TV on South wall (z = 11.05)
+        b.addAO(10.95, 10.70, 13.15, 11.08, 0.35);
+        b.addBox(10.95, 0.08, 10.72, 13.15, 0.48, 11.08, COL.woodDark);
+        b.addBox(11.35, 0.62, 10.98, 12.75, 1.42, 11.04, COL.darkMetal);
+        addPlant(b, 10.45, 10.72);
+
+        // === 10. MEN'S MAJLIS (x 9.10..14.35, z 11.20..15.00) ===
+        // Rich formal carpet rug
+        b.addBox(9.85, 0.002, 11.65, 13.95, 0.016, 14.55, [0.80, 0.72, 0.62], 'rug', 0.30);
+        // North 2-seat sofa + flanking end tables
+        addSofa(b, 10.85, 11.40, 12.55, 12.26, 'N', COL.sofaSand);
+        b.addBox(10.22, 0, 11.45, 10.72, 0.52, 11.95, COL.woodDark);
+        b.addBox(12.68, 0, 11.45, 13.18, 0.52, 11.95, COL.woodDark);
+        // East 3-seat sofa under window
+        addSofa(b, 13.28, 12.05, 14.16, 14.00, 'E', COL.sofaSand);
+        // South twin 3-seat sofas
+        addSofa(b, 9.60, 13.98, 11.45, 14.82, 'S', COL.sofaSand);
+        addSofa(b, 11.55, 13.98, 13.38, 14.82, 'S', COL.sofaSand);
+        // Corner end table SE
+        b.addBox(13.52, 0, 14.20, 14.08, 0.52, 14.76, COL.woodDark);
+        // Central ornate coffee table
+        b.addAO(11.05, 12.78, 12.55, 13.48, 0.42);
+        b.addBox(11.05, 0.06, 12.78, 12.55, 0.42, 13.48, COL.woodDark);
+        b.addBox(11.12, 0.42, 12.85, 12.48, 0.45, 13.41, COL.counter);
+        addPlant(b, 9.55, 11.60);
+
+        // === 11. GUEST BATHROOM (x 7.20..9.10, z 12.80..15.00) ===
+        addVanitySink(b, 7.32, 13.45, 7.82, 14.25);
+        addToilet(b, 8.15, 14.62, 'N');
+        // Glass shower enclosure SE corner
+        b.addBox(8.35, 0.01, 13.65, 9.02, 0.08, 14.85, COL.porcelain);
+        b.addBox(8.35, 0.08, 13.65, 8.39, 1.95, 14.85, COL.glass, 'flat', 1, COL.glass, true);
+
+        b.upload();
+        return b;
+      }
+
+      // Dynamic highlight overlay for selected/hovered room
+      function buildRoomHighlight(room) {
+        const b = new BatchSet();
+        if (room) {
+          const rects = [{ x0: room.x0, z0: room.z0, x1: room.x1, z1: room.z1 }, ...(room.extraRects || [])];
+          for (const rc of rects) {
+            b.addQuad('flat',
+              [rc.x0 + 0.08, 0.022, rc.z0 + 0.08], [rc.x0 + 0.08, 0.022, rc.z1 - 0.08],
+              [rc.x1 - 0.08, 0.022, rc.z1 - 0.08], [rc.x1 - 0.08, 0.022, rc.z0 + 0.08],
+              [0, 1, 0], [0,0], [0,1], [1,1], [1,0],
+              [0.18, 0.56, 0.88, 0.24], true, true
+            );
+          }
+        }
+        b.upload();
+        return b;
+      }
+
+      // =========================================================================
+      // 7. SCENE STATE & LIGHTING PRESETS
+      // =========================================================================
+      const STATE = {
+        wallHeight: 2.15,
+        showFurniture: true,
+        showCore: true,
+        labelMode: 0, // 0: AR+EN, 1: AR, 2: EN, 3: Off
+        lightMode: 'day',
+        selectedRoomId: null,
+        activePreset: 'overview',
+        walkMode: false
+      };
+
+      const LIGHTS = {
+        day: {
+          sunDir: [0.55, 0.76, 0.34],
+          sunCol: [0.64, 0.62, 0.58],
+          fillDir: [-0.60, 0.45, -0.50],
+          fillCol: [0.20, 0.24, 0.30],
+          sky: [0.34, 0.38, 0.43],
+          ground: [0.24, 0.22, 0.20],
+          nightMix: 0.0,
+          bgLight: [0.93, 0.94, 0.95],
+          bgDark: [0.09, 0.10, 0.13]
+        },
+        sunset: {
+          sunDir: [0.80, 0.34, 0.48],
+          sunCol: [0.78, 0.48, 0.28],
+          fillDir: [-0.55, 0.50, -0.40],
+          fillCol: [0.22, 0.22, 0.34],
+          sky: [0.30, 0.26, 0.34],
+          ground: [0.20, 0.16, 0.14],
+          nightMix: 0.32,
+          bgLight: [0.92, 0.87, 0.83],
+          bgDark: [0.11, 0.09, 0.12]
+        },
+        night: {
+          sunDir: [-0.40, 0.70, -0.50],
+          sunCol: [0.18, 0.24, 0.36],
+          fillDir: [0.50, 0.40, 0.50],
+          fillCol: [0.09, 0.11, 0.16],
+          sky: [0.12, 0.15, 0.22],
+          ground: [0.08, 0.08, 0.10],
+          nightMix: 0.82,
+          bgLight: [0.13, 0.15, 0.21],
+          bgDark: [0.05, 0.06, 0.09]
+        }
+      };
+
+      // Build initial GPU batches
+      let floorBatch = buildFloors(STATE.showCore);
+      let wallBatch = buildWalls(STATE.wallHeight, STATE.showCore);
+      let furnBatch = buildFurniture();
+      let highlightBatch = buildRoomHighlight(null);
+
+      // =========================================================================
+      // 8. CAMERA SYSTEM (Orbit + Pan + Zoom + First-Person Walkthrough)
+      // =========================================================================
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const initDist = isPortrait ? 42.0 : 23.2;
+      const initTx = isPortrait ? 7.35 : 6.4;
+      const CAM = {
+        // Orbit state (smoothed -> target)
+        yaw: 0.56, pitch: 0.72, dist: initDist, fov: 40,
+        tx: initTx, ty: 0.2, tz: 8.1,
+        gYaw: 0.56, gPitch: 0.72, gDist: initDist, gFov: 40,
+        gTx: initTx, gTy: 0.2, gTz: 8.1,
+        // Walkthrough eye state
+        walkX: 11.2, walkZ: 9.8, walkYaw: -2.4, walkPitch: -0.05,
+        gWalkYaw: -2.4, gWalkPitch: -0.05
+      };
+
+      const PRESETS = {
+        overview: { yaw: 0.56, pitch: 0.72, dist: isPortrait ? 42.0 : 23.2, fov: 40, tx: isPortrait ? 7.35 : 6.4, ty: 0.2, tz: 8.1, walk: false },
+        top:      { yaw: 0.00, pitch: 1.54, dist: isPortrait ? 64.0 : 44.5, fov: 26, tx: isPortrait ? 7.35 : 6.1, ty: 0.0, tz: 8.2, walk: false },
+        living:   { yaw: 0.76, pitch: 0.56, dist: 10.2, fov: 42, tx: 11.6, ty: 0.5, tz: 8.5,  walk: false },
+        master:   { yaw: -0.68, pitch: 0.64, dist: 10.0, fov: 42, tx: 2.0, ty: 0.4, tz: 8.2,  walk: false },
+        majlis:   { yaw: 0.48, pitch: 0.55, dist: 9.0,  fov: 42, tx: 11.5, ty: 0.5, tz: 13.0, walk: false },
+        walk:     { walk: true, walkX: 10.6, walkZ: 9.2, walkYaw: -0.65, walkPitch: -0.06 }
+      };
+
+      function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        STATE.activePreset = name;
+        STATE.walkMode = !!p.walk;
+        if (p.walk) {
+          CAM.walkX = p.walkX;
+          CAM.walkZ = p.walkZ;
+          CAM.gWalkYaw = CAM.walkYaw = p.walkYaw;
+          CAM.gWalkPitch = CAM.walkPitch = p.walkPitch;
+          // Auto-raise walls to full height for immersive walkthrough
+          if (STATE.wallHeight < 2.6) {
+            STATE.wallHeight = 2.75;
+            updateWallSliderUI();
+            wallBatch.dispose();
+            wallBatch = buildWalls(STATE.wallHeight, STATE.showCore);
+          }
+        } else {
+          CAM.gYaw = p.yaw;
+          CAM.gPitch = p.pitch;
+          CAM.gDist = p.dist;
+          CAM.gFov = p.fov;
+          CAM.gTx = p.tx;
+          CAM.gTy = p.ty;
+          CAM.gTz = p.tz;
+        }
+        updatePresetUI();
+      }
+
+      function focusRoom(room, enterWalk = false) {
+        const cx = (room.x0 + room.x1) * 0.5;
+        const cz = (room.z0 + room.z1) * 0.5;
+        if (enterWalk) {
+          STATE.walkMode = true;
+          STATE.activePreset = 'walk';
+          CAM.walkX = cx;
+          CAM.walkZ = cz;
+          CAM.gWalkPitch = -0.08;
+          if (STATE.wallHeight < 2.6) {
+            STATE.wallHeight = 2.75;
+            updateWallSliderUI();
+            wallBatch.dispose();
+            wallBatch = buildWalls(STATE.wallHeight, STATE.showCore);
+          }
+          updatePresetUI();
+          return;
+        }
+        STATE.walkMode = false;
+        STATE.activePreset = '';
+        const span = Math.max(room.x1 - room.x0, room.z1 - room.z0);
+        CAM.gTx = cx;
+        CAM.gTy = 0.4;
+        CAM.gTz = cz;
+        CAM.gDist = Math.max(5.5, span * 2.1);
+        CAM.gPitch = 0.68;
+        CAM.gFov = 42;
+        updatePresetUI();
+      }
+
+      // =========================================================================
+      // 9. POINTER, TOUCH & KEYBOARD CONTROLS + 3D ROOM PICKING
+      // =========================================================================
+      let dragging = false;
+      let dragMode = 'orbit'; // 'orbit' | 'pan' | 'look'
+      let lastX = 0, lastY = 0, downX = 0, downY = 0;
+      let lastPinchDist = 0;
+      const keysDown = new Set();
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        dragging = true;
+        downX = lastX = e.clientX;
+        downY = lastY = e.clientY;
+        if (STATE.walkMode) {
+          dragMode = 'look';
+        } else if (e.button === 2 || e.shiftKey) {
+          dragMode = 'pan';
+        } else {
+          dragMode = 'orbit';
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (dragMode === 'look') {
+          CAM.gWalkYaw -= dx * 0.0055;
+          CAM.gWalkPitch = Math.max(-0.85, Math.min(0.65, CAM.gWalkPitch - dy * 0.0045));
+        } else if (dragMode === 'orbit') {
+          CAM.gYaw -= dx * 0.0065;
+          CAM.gPitch = Math.max(0.16, Math.min(1.55, CAM.gPitch + dy * 0.0065));
+          STATE.activePreset = '';
+          updatePresetUI();
+        } else if (dragMode === 'pan') {
+          const scale = CAM.dist * 0.0014;
+          const cosY = Math.cos(CAM.yaw), sinY = Math.sin(CAM.yaw);
+          CAM.gTx -= (dx * cosY + dy * sinY) * scale;
+          CAM.gTz -= (-dx * sinY + dy * cosY) * scale;
+          CAM.gTx = Math.max(-2, Math.min(17, CAM.gTx));
+          CAM.gTz = Math.max(-2, Math.min(18, CAM.gTz));
+        }
+      });
+
+      canvas.addEventListener('pointerup', e => {
+        if (!dragging) return;
+        dragging = false;
+        const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moved < 5 && e.button === 0 && !STATE.walkMode) {
+          pickRoomAtScreen(e.clientX, e.clientY);
+        }
+      });
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (STATE.walkMode) {
+          const step = -Math.sign(e.deltaY) * 0.55;
+          CAM.walkX += Math.sin(CAM.walkYaw) * step;
+          CAM.walkZ += Math.cos(CAM.walkYaw) * step;
+        } else {
+          CAM.gDist = Math.max(4.5, Math.min(46, CAM.gDist * (1 + e.deltaY * 0.0011)));
+        }
+      }, { passive: false });
+
+      // Two-finger pinch zoom for touchscreens
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          dragging = false;
+          lastPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (lastPinchDist > 0) {
+            CAM.gDist = Math.max(4.5, Math.min(46, CAM.gDist * (lastPinchDist / d)));
+          }
+          lastPinchDist = d;
+        }
+      }, { passive: true });
+
+      window.addEventListener('keydown', e => {
+        const k = e.key.toLowerCase();
+        if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) {
+          keysDown.add(k);
+        }
+      });
+      window.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
+
+      // Ray-plane intersection at y = 0 for clicking rooms
+      let lastVP = M4.identity();
+      let lastEye = [0, 10, 10];
+
+      function pickRoomAtScreen(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+        const invVP = M4.invert(lastVP);
+        if (!invVP) return;
+
+        const unproj = (z) => {
+          const x = invVP[0]*ndcX + invVP[4]*ndcY + invVP[8]*z + invVP[12];
+          const y = invVP[1]*ndcX + invVP[5]*ndcY + invVP[9]*z + invVP[13];
+          const wz = invVP[2]*ndcX + invVP[6]*ndcY + invVP[10]*z + invVP[14];
+          const w = invVP[3]*ndcX + invVP[7]*ndcY + invVP[11]*z + invVP[15];
+          return [x/w, y/w, wz/w];
+        };
+        const pNear = unproj(-1);
+        const pFar = unproj(1);
+        const dy = pFar[1] - pNear[1];
+        if (Math.abs(dy) < 1e-5) return;
+        const t = -pNear[1] / dy;
+        if (t < 0) return;
+        const wx = pNear[0] + (pFar[0] - pNear[0]) * t;
+        const wz = pNear[2] + (pFar[2] - pNear[2]) * t;
+
+        for (const r of ROOMS) {
+          if (r.isCore && !STATE.showCore) continue;
+          const rects = [{ x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1 }, ...(r.extraRects || [])];
+          for (const rc of rects) {
+            if (wx >= rc.x0 && wx <= rc.x1 && wz >= rc.z0 && wz <= rc.z1) {
+              selectRoom(r.id);
+              return;
+            }
+          }
+        }
+        selectRoom(null);
+      }
+
+      // =========================================================================
+      // 10. UI DOM BINDINGS & ROOM LABELS
+      // =========================================================================
+      const labelsLayer = document.getElementById('labels-layer');
+      const roomListEl = document.getElementById('room-list');
+      const roomDrawer = document.getElementById('room-drawer');
+      const roomDetail = document.getElementById('room-detail');
+      const resetSelBtn = document.getElementById('reset-selection-btn');
+      const compassNeedle = document.getElementById('compass-needle');
+      const labelNodes = new Map();
+
+      // Collapse drawer by default on narrow mobile screens
+      let drawerOpen = window.innerWidth >= 768;
+      function syncDrawer() {
+        roomDrawer.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(calc(-100% - 20px))';
+      }
+      syncDrawer();
+      document.getElementById('toggle-drawer-btn').addEventListener('click', () => {
+        drawerOpen = !drawerOpen;
+        syncDrawer();
+      });
+
+      // Build floating 3D labels
+      for (const r of ROOMS) {
+        const el = document.createElement('button');
+        el.className = 'room-label border border-[var(--border)] rounded-md px-1.5 py-0.5 text-center shadow-sm';
+        el.dataset.id = r.id;
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          selectRoom(r.id);
+          focusRoom(r, false);
+        });
+        labelsLayer.appendChild(el);
+        labelNodes.set(r.id, el);
+      }
+
+      function refreshLabelTexts() {
+        const modes = ['Labels: AR+EN', 'Labels: AR', 'Labels: EN', 'Labels: Off'];
+        document.getElementById('toggle-labels-btn').textContent = modes[STATE.labelMode];
+        labelsLayer.style.display = STATE.labelMode === 3 ? 'none' : 'block';
+
+        for (const r of ROOMS) {
+          const el = labelNodes.get(r.id);
+          if (STATE.labelMode === 0) {
+            el.innerHTML = `<div class="text-[11px] font-semibold leading-tight text-[var(--foreground)]" dir="rtl">${r.ar}</div><div class="text-[10px] leading-tight text-[var(--muted-foreground)]">${r.en} · ${r.dims}</div>`;
+          } else if (STATE.labelMode === 1) {
+            el.innerHTML = `<div class="text-[11px] font-semibold leading-tight text-[var(--foreground)]" dir="rtl">${r.ar}</div><div class="text-[10px] leading-tight font-mono text-[var(--muted-foreground)]">${r.dims}</div>`;
+          } else if (STATE.labelMode === 2) {
+            el.innerHTML = `<div class="text-[11px] font-semibold leading-tight text-[var(--foreground)]">${r.en}</div><div class="text-[10px] leading-tight font-mono text-[var(--muted-foreground)]">${r.dims}</div>`;
+          }
+        }
+      }
+
+      // Build Room Directory list
+      function buildRoomList() {
+        const zones = ['Social & Guest', 'Private Bedrooms', 'Bathrooms & Service', 'Building Core'];
+        roomListEl.innerHTML = '';
+        for (const z of zones) {
+          const list = ROOMS.filter(r => r.zone === z && (!r.isCore || STATE.showCore));
+          if (!list.length) continue;
+          const group = document.createElement('div');
+          group.innerHTML = `<div class="px-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${z}</div>`;
+          const ul = document.createElement('div');
+          ul.className = 'space-y-0.5';
+          for (const r of list) {
+            const btn = document.createElement('button');
+            btn.dataset.roomId = r.id;
+            btn.className = 'room-item w-full text-left px-2 py-1.5 rounded-lg flex items-center justify-between gap-2 transition-colors hover:bg-[var(--secondary)]';
+            btn.innerHTML = `
+              <div class="min-w-0">
+                <div class="font-medium text-[var(--foreground)] truncate">${r.en}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate" dir="rtl">${r.ar}</div>
+              </div>
+              <span class="font-mono text-[11px] text-[var(--muted-foreground)] tabular-nums shrink-0">${r.area.toFixed(1)}m²</span>
+            `;
+            btn.addEventListener('click', () => {
+              selectRoom(r.id);
+              focusRoom(r, false);
+              if (window.innerWidth < 768) { drawerOpen = false; syncDrawer(); }
+            });
+            ul.appendChild(btn);
+          }
+          group.appendChild(ul);
+          roomListEl.appendChild(group);
+        }
+        syncSelectionUI();
+      }
+
+      function selectRoom(id) {
+        STATE.selectedRoomId = id;
+        const room = ROOMS.find(r => r.id === id) || null;
+        highlightBatch.dispose();
+        highlightBatch = buildRoomHighlight(room);
+        syncSelectionUI();
+      }
+
+      function syncSelectionUI() {
+        const room = ROOMS.find(r => r.id === STATE.selectedRoomId) || null;
+        resetSelBtn.classList.toggle('hidden', !room);
+        roomDetail.classList.toggle('hidden', !room);
+
+        document.querySelectorAll('.room-item').forEach(el => {
+          const active = el.dataset.roomId === STATE.selectedRoomId;
+          el.classList.toggle('bg-[var(--secondary)]', active);
+          el.classList.toggle('ring-1', active);
+          el.classList.toggle('ring-[var(--primary)]', active);
+        });
+        for (const [rid, el] of labelNodes) {
+          const active = rid === STATE.selectedRoomId;
+          el.classList.toggle('selected', active);
+          el.classList.toggle('border-[var(--primary)]', active);
+        }
+
+        if (room) {
+          document.getElementById('detail-en').textContent = room.en;
+          document.getElementById('detail-ar').textContent = room.ar;
+          document.getElementById('detail-area').textContent = `${room.area.toFixed(1)} m²`;
+          document.getElementById('detail-dims').textContent = `Dimensions: ${room.dims}`;
+          document.getElementById('detail-notes').textContent = room.notes;
+          if (window.innerWidth >= 768) { drawerOpen = true; syncDrawer(); }
+        }
+      }
+
+      resetSelBtn.addEventListener('click', () => selectRoom(null));
+      document.getElementById('detail-focus-btn').addEventListener('click', () => {
+        const r = ROOMS.find(x => x.id === STATE.selectedRoomId);
+        if (r) focusRoom(r, false);
+      });
+      document.getElementById('detail-walk-btn').addEventListener('click', () => {
+        const r = ROOMS.find(x => x.id === STATE.selectedRoomId);
+        if (r) focusRoom(r, true);
+      });
+
+      // Presets UI
+      function updatePresetUI() {
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const active = btn.dataset.preset === STATE.activePreset;
+          btn.classList.toggle('bg-[var(--primary)]', active);
+          btn.classList.toggle('text-[var(--primary-foreground)]', active);
+          btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+          btn.classList.toggle('hover:text-[var(--foreground)]', !active);
+        });
+        document.getElementById('walk-pad').classList.toggle('hidden', !STATE.walkMode);
+        document.getElementById('hint-text').textContent = STATE.walkMode
+          ? 'Drag to look around · WASD / Arrow keys to walk · Scroll to step forward'
+          : 'Drag to orbit · Right-drag to pan · Scroll to zoom · Click a room to inspect';
+      }
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      // Walkthrough touch D-pad
+      document.querySelectorAll('.walk-key').forEach(btn => {
+        const map = { fwd: 'w', back: 's', left: 'a', right: 'd' };
+        const key = map[btn.dataset.move];
+        btn.addEventListener('pointerdown', () => keysDown.add(key));
+        btn.addEventListener('pointerup', () => keysDown.delete(key));
+        btn.addEventListener('pointerleave', () => keysDown.delete(key));
+      });
+
+      // Wall Height Slider
+      const wallSlider = document.getElementById('wall-height-slider');
+      const wallVal = document.getElementById('wall-height-val');
+      function updateWallSliderUI() {
+        wallSlider.value = STATE.wallHeight.toFixed(2);
+        wallVal.textContent = `${STATE.wallHeight.toFixed(2)}m`;
+      }
+      wallSlider.addEventListener('input', () => {
+        STATE.wallHeight = parseFloat(wallSlider.value);
+        updateWallSliderUI();
+        wallBatch.dispose();
+        wallBatch = buildWalls(STATE.wallHeight, STATE.showCore);
+      });
+
+      // Lighting buttons
+      function updateLightUI() {
+        document.querySelectorAll('.light-btn').forEach(btn => {
+          const active = btn.dataset.light === STATE.lightMode;
+          btn.classList.toggle('bg-[var(--card)]', active);
+          btn.classList.toggle('text-[var(--foreground)]', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+        });
+      }
+      document.querySelectorAll('.light-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          STATE.lightMode = btn.dataset.light;
+          updateLightUI();
+        });
+      });
+
+      // Feature Toggles
+      function updateTogglesUI() {
+        const styleToggle = (id, on) => {
+          const el = document.getElementById(id);
+          el.classList.toggle('bg-[var(--secondary)]', on);
+          el.classList.toggle('border-[var(--primary)]', on);
+          el.classList.toggle('text-[var(--foreground)]', on);
+          el.classList.toggle('border-[var(--border)]', !on);
+          el.classList.toggle('text-[var(--muted-foreground)]', !on);
+        };
+        styleToggle('toggle-furn-btn', STATE.showFurniture);
+        styleToggle('toggle-labels-btn', STATE.labelMode !== 3);
+        styleToggle('toggle-core-btn', STATE.showCore);
+      }
+
+      document.getElementById('toggle-furn-btn').addEventListener('click', () => {
+        STATE.showFurniture = !STATE.showFurniture;
+        updateTogglesUI();
+      });
+      document.getElementById('toggle-labels-btn').addEventListener('click', () => {
+        STATE.labelMode = (STATE.labelMode + 1) % 4;
+        refreshLabelTexts();
+        updateTogglesUI();
+      });
+      document.getElementById('toggle-core-btn').addEventListener('click', () => {
+        STATE.showCore = !STATE.showCore;
+        floorBatch.dispose();
+        floorBatch = buildFloors(STATE.showCore);
+        wallBatch.dispose();
+        wallBatch = buildWalls(STATE.wallHeight, STATE.showCore);
+        buildRoomList();
+        updateTogglesUI();
+      });
+
+      // =========================================================================
+      // 11. THEME DETECTION & RESIZE
+      // =========================================================================
+      let isLightTheme = false;
+      function detectTheme() {
+        const root = document.documentElement;
+        if (root.classList.contains('light')) { isLightTheme = true; return; }
+        if (root.classList.contains('dark')) { isLightTheme = false; return; }
+        const bg = getComputedStyle(document.body).backgroundColor;
+        const m = bg && bg.match(/\d+/g);
+        if (m && m.length >= 3) {
+          const lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
+          isLightTheme = lum > 0.5;
+        } else {
+          isLightTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        }
+      }
+      detectTheme();
+      window.addEventListener('themechange', detectTheme);
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      // Initialize UI
+      refreshLabelTexts();
+      buildRoomList();
+      updatePresetUI();
+      updateLightUI();
+      updateTogglesUI();
+      updateWallSliderUI();
+
+      // =========================================================================
+      // 12. RENDER LOOP (60 FPS Damped WebGL + Label Projection)
+      // =========================================================================
+      gl.enableVertexAttribArray(LOC.aPos);
+      gl.enableVertexAttribArray(LOC.aNorm);
+      gl.enableVertexAttribArray(LOC.aUV);
+      gl.enableVertexAttribArray(LOC.aColor);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+
+      let prevTime = performance.now();
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+        const ease = 1 - Math.exp(-dt * 9.5);
+
+        resizeCanvas();
+
+        // Keyboard movement
+        if (keysDown.size > 0) {
+          const speed = (STATE.walkMode ? 3.2 : 7.5) * dt;
+          const yawRef = STATE.walkMode ? CAM.walkYaw : CAM.yaw;
+          const fwdX = STATE.walkMode ? Math.sin(yawRef) : -Math.sin(yawRef);
+          const fwdZ = STATE.walkMode ? Math.cos(yawRef) : -Math.cos(yawRef);
+          const rightX = -fwdZ;
+          const rightZ = fwdX;
+          let mx = 0, mz = 0;
+          if (keysDown.has('w') || keysDown.has('arrowup'))    { mx += fwdX; mz += fwdZ; }
+          if (keysDown.has('s') || keysDown.has('arrowdown'))  { mx -= fwdX; mz -= fwdZ; }
+          if (keysDown.has('d') || keysDown.has('arrowright')) { mx += rightX; mz += rightZ; }
+          if (keysDown.has('a') || keysDown.has('arrowleft'))  { mx -= rightX; mz -= rightZ; }
+          const ml = Math.hypot(mx, mz);
+          if (ml > 0) {
+            mx = (mx / ml) * speed;
+            mz = (mz / ml) * speed;
+            if (STATE.walkMode) {
+              CAM.walkX = Math.max(0.3, Math.min(14.2, CAM.walkX + mx));
+              CAM.walkZ = Math.max(0.3, Math.min(14.7, CAM.walkZ + mz));
+            } else {
+              CAM.gTx = Math.max(-2, Math.min(17, CAM.gTx + mx));
+              CAM.gTz = Math.max(-2, Math.min(18, CAM.gTz + mz));
+            }
+          }
+        }
+
+        // Smooth camera interpolation
+        CAM.yaw += (CAM.gYaw - CAM.yaw) * ease;
+        CAM.pitch += (CAM.gPitch - CAM.pitch) * ease;
+        CAM.dist += (CAM.gDist - CAM.dist) * ease;
+        CAM.fov += (CAM.gFov - CAM.fov) * ease;
+        CAM.tx += (CAM.gTx - CAM.tx) * ease;
+        CAM.ty += (CAM.gTy - CAM.ty) * ease;
+        CAM.tz += (CAM.gTz - CAM.tz) * ease;
+        CAM.walkYaw += (CAM.gWalkYaw - CAM.walkYaw) * ease;
+        CAM.walkPitch += (CAM.gWalkPitch - CAM.walkPitch) * ease;
+
+        // Build View-Projection Matrix
+        const aspect = canvas.width / Math.max(1, canvas.height);
+        let eye, target, fovDeg, compassYaw;
+
+        if (STATE.walkMode) {
+          eye = [CAM.walkX, 1.62, CAM.walkZ];
+          const cp = Math.cos(CAM.walkPitch);
+          target = [
+            CAM.walkX + Math.sin(CAM.walkYaw) * cp,
+            1.62 + Math.sin(CAM.walkPitch),
+            CAM.walkZ + Math.cos(CAM.walkYaw) * cp
+          ];
+          fovDeg = 64;
+          compassYaw = CAM.walkYaw + Math.PI;
+        } else {
+          const cp = Math.cos(CAM.pitch);
+          eye = [
+            CAM.tx + Math.sin(CAM.yaw) * cp * CAM.dist,
+            CAM.ty + Math.sin(CAM.pitch) * CAM.dist,
+            CAM.tz + Math.cos(CAM.yaw) * cp * CAM.dist
+          ];
+          target = [CAM.tx, CAM.ty, CAM.tz];
+          fovDeg = CAM.fov;
+          compassYaw = CAM.yaw;
+        }
+
+        const proj = M4.perspective(fovDeg * Math.PI / 180, aspect, 0.15, 140);
+        const view = M4.lookAt(eye, target, [0, 1, 0]);
+        lastVP = M4.multiply(proj, view);
+        lastEye = eye;
+
+        // Rotate North compass needle
+        compassNeedle.style.transform = `rotate(${(compassYaw * 180 / Math.PI).toFixed(1)}deg)`;
+
+        // Clear & Lighting Uniforms
+        const L = LIGHTS[STATE.lightMode];
+        const bg = isLightTheme ? L.bgLight : L.bgDark;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(bg[0], bg[1], bg[2], 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        gl.uniformMatrix4fv(LOC.uVP, false, lastVP);
+        const sl = Math.hypot(...L.sunDir);
+        const fl = Math.hypot(...L.fillDir);
+        gl.uniform3f(LOC.uSunDir, L.sunDir[0]/sl, L.sunDir[1]/sl, L.sunDir[2]/sl);
+        gl.uniform3fv(LOC.uSunColor, L.sunCol);
+        gl.uniform3f(LOC.uFillDir, L.fillDir[0]/fl, L.fillDir[1]/fl, L.fillDir[2]/fl);
+        gl.uniform3fv(LOC.uFillColor, L.fillCol);
+        gl.uniform3fv(LOC.uSkyColor, L.sky);
+        gl.uniform3fv(LOC.uGroundColor, L.ground);
+        gl.uniform3fv(LOC.uCamPos, eye);
+        gl.uniform1f(LOC.uNightMix, L.nightMix);
+
+        // Pass 1: Opaque geometry
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+        floorBatch.draw(false);
+        wallBatch.draw(false);
+        if (STATE.showFurniture) furnBatch.draw(false);
+
+        // Pass 2: Blended geometry (AO contact shadows, door arcs, glass, room highlight)
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        floorBatch.draw(true);
+        highlightBatch.draw(true);
+        if (STATE.showFurniture) furnBatch.draw(true);
+        wallBatch.draw(true);
+        gl.depthMask(true);
+
+        // Project 2D Room Labels
+        if (STATE.labelMode !== 3) {
+          const cw = canvas.clientWidth;
+          const ch = canvas.clientHeight;
+          const labelY = STATE.walkMode ? 1.55 : Math.min(0.45, STATE.wallHeight * 0.4);
+          const primaryIds = new Set(['living', 'majlis', 'kitchen', 'master_bed', 'bed1', 'bed2', 'bed3', 'lobby', 'stairs']);
+          for (const r of ROOMS) {
+            const el = labelNodes.get(r.id);
+            if ((r.isCore && !STATE.showCore) || (r.id === 'shaft' && CAM.dist > 14 && r.id !== STATE.selectedRoomId)) {
+              el.style.display = 'none';
+              continue;
+            }
+            // Show primary room labels at wide zoom; reveal secondary rooms when zoomed in or selected
+            const isSecondary = !primaryIds.has(r.id) && r.id !== STATE.selectedRoomId;
+            if (isSecondary && CAM.dist > 17 && !STATE.walkMode) {
+              el.style.display = 'none';
+              continue;
+            }
+            const cx = (r.x0 + r.x1) * 0.5;
+            const cz = (r.z0 + r.z1) * 0.5;
+            const p = M4.project(lastVP, cx, labelY, cz);
+            if (!p || p.ndcX < -1.02 || p.ndcX > 1.02 || p.ndcY < -1.02 || p.ndcY > 1.02 || (STATE.walkMode && p.w > 9.5)) {
+              el.style.display = 'none';
+              continue;
+            }
+            el.style.display = 'block';
+            el.style.left = `${((p.ndcX * 0.5 + 0.5) * cw).toFixed(1)}px`;
+            el.style.top = `${((0.5 - p.ndcY * 0.5) * ch).toFixed(1)}px`;
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
